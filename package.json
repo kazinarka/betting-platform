@@ -1,8 +1,10 @@
 {
-  "license": "ISC",  
+  "name": "bet-and-win",
+  "packageManager": "pnpm@7.13.0",
+  "license": "ISC",
   "scripts": {
-    "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
-    "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check"
+    "api:gen": "pnpm --filter=sdk run api:gen && eslint --fix --ext .ts ./packages/sdk/src/**",
+    "lint:fix": "eslint --cache --fix --ext .js,.vue,.ts ./packages/**"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.30.1"

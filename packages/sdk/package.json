@@ -1,0 +1,12 @@
+{
+  "name": "@bet-and-win/sdk",
+  "version": "0.0.1",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "api:gen": "DEBUG='(solita|rustbin):(info|error)' solita"
+  },
+  "devDependencies": {
+    "@metaplex-foundation/solita": "^0.18.0"
+  }
+}

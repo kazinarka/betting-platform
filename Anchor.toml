@@ -5,7 +5,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-example = "8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr"
+bet_and_win = "8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr"
 
 [registry]
 url = "https://api.apr.dev"
