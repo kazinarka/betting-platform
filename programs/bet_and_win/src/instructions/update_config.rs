@@ -5,8 +5,8 @@ use crate::{state::Config, errors::ErrorCode};
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct UpdateConfigArgs {
     admin: Option<Pubkey>,
-    referral_fee: Option<u8>,
-    platform_fee: Option<u64>,
+    referral_fee: Option<u16>,
+    platform_fee: Option<u16>,
 }
 
 /// The admin can update config.
