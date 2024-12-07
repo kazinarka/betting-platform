@@ -1,4 +1,9 @@
 use anchor_lang::prelude::*;
+mod instructions;
+mod state;
+mod errors;
+
+use crate::instructions::*;
 
 declare_id!("8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr");
 
@@ -6,11 +11,15 @@ declare_id!("8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr");
 pub mod bet_and_win {
     use super::*;
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        msg!("Greetings from: {:?}", ctx.program_id);
-        Ok(())
+    pub fn update_config(ctx: Context<UpdateConfig>, args: UpdateConfigArgs) -> Result<()> {
+        update_config::handle(ctx, args)
+    }
+
+    pub fn claim_sol_platform_fee(ctx: Context<ClaimSolPlatformFee>, amount: u64) -> Result<()> {
+        claim_sol_platform_fee::handle(ctx, amount)
+    }
+
+    pub fn claim_token_platform_fee(ctx: Context<ClaimTokenPlatformFee>, amount: u64) -> Result<()> {
+        claim_token_platform_fee::handle(ctx, amount)
     }
 }
-
-#[derive(Accounts)]
-pub struct Initialize {}
