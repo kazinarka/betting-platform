@@ -21,9 +21,11 @@ pub struct User {
     pub wallet: Pubkey,
     /// Referral wallet address
     pub referral: Option<Pubkey>,
+    /// Total amount of bets made by the user
+    pub total_bets: u64,
 }
 
 impl User {
     pub const SEED: &'static [u8] = b"user";
-    pub const SIZE: usize = 8 + 32 + (1 + 32);
+    pub const SIZE: usize = 8 + 32 + (1 + 32) + 8;
 }

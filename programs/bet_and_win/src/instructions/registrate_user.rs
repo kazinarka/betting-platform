@@ -13,6 +13,7 @@ pub fn handle(ctx: Context<RegistrateUser>, referral: Option<Pubkey>) -> Result<
 
     user.wallet = ctx.accounts.authority.key();
     user.referral = referral;
+    user.total_bets = 0;
 
     Ok(())
 }
