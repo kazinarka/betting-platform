@@ -2,7 +2,6 @@ use anchor_lang::{prelude::*, system_program};
 
 use crate::{state::Config, errors::ErrorCode};
 
-/// The admin can update config.
 pub fn handle(ctx: Context<ClaimSolPlatformFee>, amount: u64) -> Result<()> {
     let config = &ctx.accounts.config;
     let vault_authority_seeds = [Config::SEED, &[ctx.bumps["config"]]];

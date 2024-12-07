@@ -2,7 +2,6 @@ use anchor_lang::prelude::*;
 
 use crate::{state::User, errors::ErrorCode};
 
-/// The admin can update config.
 pub fn handle(ctx: Context<RegistrateUser>, referral: Option<Pubkey>) -> Result<()> {
     let user = &mut ctx.accounts.user;
     let authority = ctx.accounts.authority.key();

@@ -3,7 +3,6 @@ use anchor_spl::token;
 
 use crate::{state::Config, errors::ErrorCode};
 
-/// The admin can update config.
 pub fn handle(ctx: Context<ClaimTokenPlatformFee>, amount: u64) -> Result<()> {
     let config = &ctx.accounts.config;
     let vault_authority_seeds = [Config::SEED, &[ctx.bumps["config"]]];

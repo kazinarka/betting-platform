@@ -9,7 +9,6 @@ pub struct UpdateConfigArgs {
     platform_fee: Option<u16>,
 }
 
-/// The admin can update config.
 pub fn handle(ctx: Context<UpdateConfig>, args: UpdateConfigArgs) -> Result<()> {
     let config = &mut ctx.accounts.config;
 
