@@ -6,4 +6,6 @@ pub enum ErrorCode {
     Unauthorized,
     #[msg("Insufficient funds")]
     InsufficientFunds,
+    #[msg("Self referring is not allowed")]
+    SelfReferringProhibited,
 }

@@ -22,4 +22,8 @@ pub mod bet_and_win {
     pub fn claim_token_platform_fee(ctx: Context<ClaimTokenPlatformFee>, amount: u64) -> Result<()> {
         claim_token_platform_fee::handle(ctx, amount)
     }
+
+    pub fn registrate_user(ctx: Context<RegistrateUser>, referral: Option<Pubkey>) -> Result<()> {
+        registrate_user::handle(ctx, referral)
+    }
 }
