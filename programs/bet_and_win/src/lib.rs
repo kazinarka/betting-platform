@@ -26,4 +26,8 @@ pub mod bet_and_win {
     pub fn registrate_user(ctx: Context<RegistrateUser>, referral: Option<Pubkey>) -> Result<()> {
         registrate_user::handle(ctx, referral)
     }
+
+    pub fn create_betting(ctx: Context<CreateBetting>, args: CreateBettingArgs) -> Result<()> {
+        create_betting::handle(ctx, args)
+    }
 }

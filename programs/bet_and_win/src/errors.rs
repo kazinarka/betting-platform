@@ -8,4 +8,6 @@ pub enum ErrorCode {
     InsufficientFunds,
     #[msg("Self referring is not allowed")]
     SelfReferringProhibited,
+    #[msg("Fee percent can not be grater or equal to 100%")]
+    WrongFee,
 }
