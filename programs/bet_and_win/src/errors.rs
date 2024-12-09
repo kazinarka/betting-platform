@@ -14,6 +14,8 @@ pub enum ErrorCode {
     UnderMinimumBetAmount,
     #[msg("Betting is closed")]
     BettingClosed,
+    #[msg("Betting is still opened")]
+    BettingStillOpened,
     #[msg("Wrong referral passed")]
     WrongReferral,
     #[msg("Changing bet choice is not allowed")]

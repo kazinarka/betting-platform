@@ -38,4 +38,8 @@ pub mod bet_and_win {
     pub fn bet_token(ctx: Context<BetToken>, name: String, amount: u64, choice: u8) -> Result<()> {
         bet_token::handle(ctx, name, amount, choice)
     }
+
+    pub fn update_betting(ctx: Context<UpdateBetting>, name: String, choice: u8) -> Result<()> {
+        update_betting::handle(ctx, name, choice)
+    }
 }
