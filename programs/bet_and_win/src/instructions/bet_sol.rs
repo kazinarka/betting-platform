@@ -79,7 +79,7 @@ pub fn handle(ctx: Context<BetSol>, _name: String, amount: u64, choice: u8) -> R
             ctx.accounts.system_program.to_account_info(),
             system_program::Transfer {
                 from: ctx.accounts.authority.to_account_info(),
-                to: betting.to_account_info(),
+                to: ctx.accounts.betting_vault.to_account_info(),
             },
         ),
         bet_amount,
@@ -156,6 +156,10 @@ pub struct BetSol<'info> {
     /// CHECK: fee vault
     #[account(mut, seeds = [config.key().as_ref()], bump)]
     pub fee_vault: AccountInfo<'info>,
+
+    /// CHECK: betting vault
+    #[account(mut, seeds = [betting.key().as_ref()], bump)]
+    pub betting_vault: AccountInfo<'info>,
 
     pub system_program: Program<'info, System>,
 }

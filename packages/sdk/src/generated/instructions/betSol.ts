@@ -47,6 +47,7 @@ export const betSolStruct = new beet.FixableBeetArgsStruct<
  * @property [_writable_] bet
  * @property [_writable_] config
  * @property [_writable_] feeVault
+ * @property [_writable_] bettingVault
  * @category Instructions
  * @category BetSol
  * @category generated
@@ -60,6 +61,7 @@ export type BetSolInstructionAccounts = {
   bet: web3.PublicKey
   config: web3.PublicKey
   feeVault: web3.PublicKey
+  bettingVault: web3.PublicKey
   systemProgram?: web3.PublicKey
   anchorRemainingAccounts?: web3.AccountMeta[]
 }
@@ -125,6 +127,11 @@ export function createBetSolInstruction(
     },
     {
       pubkey: accounts.feeVault,
+      isWritable: true,
+      isSigner: false,
+    },
+    {
+      pubkey: accounts.bettingVault,
       isWritable: true,
       isSigner: false,
     },

@@ -80,14 +80,15 @@ export class BetAndWinClient {
     }
 
     // Functions that construct instructions using pre-generated sdk
-    async claim(props: BetProps) {
+    async claim(props: ClaimProps) {
         const signer = this.wallet.publicKey
         const betting = await this.fetchBetting(props.betting)
         const [bet] = await this.pda.bet(signer, props.betting)
+        const [bettingVault] = await this.pda.bettingVault(props.betting)
 
         let ix
         if (betting.token != null) {
-            const source = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, props.betting, true)).address
+            const source = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, bettingVault, true)).address
             const destination = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, this.wallet.publicKey)).address
 
             ix = createClaimTokenInstruction(
@@ -95,7 +96,7 @@ export class BetAndWinClient {
                     authority: signer,
                     bet,
                     betting: props.betting,
-                    bettingVault: props.betting,
+                    bettingVault,
                     destination,
                     manager: betting.manager,
                     source,
@@ -111,7 +112,7 @@ export class BetAndWinClient {
                     authority: signer,
                     bet,
                     betting: props.betting,
-                    bettingVault: props.betting,
+                    bettingVault,
                     manager: betting.manager
                 },
                 {
@@ -159,6 +160,7 @@ export class BetAndWinClient {
         const [user] = await this.pda.user(signer)
         const userData = await this.fetchUser(user)
         const [vault] = await this.pda.vault(config)
+        const [bettingVault] = await this.pda.bettingVault(props.betting)
 
         const amount = new BN(props.amount)
 
@@ -167,7 +169,7 @@ export class BetAndWinClient {
         let ix
         if (betting.token != null) {
             const source = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, this.wallet.publicKey)).address
-            const destination = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, props.betting, true)).address
+            const destination = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, bettingVault, true)).address
             const destinationConfig = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, vault, true)).address
             const destinationManager = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, betting.manager)).address
             const destinationReferral = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, referral)).address
@@ -176,6 +178,7 @@ export class BetAndWinClient {
 
             ix = createBetTokenInstruction(
                 {
+                    bettingVault,
                     feeVault: vault,
                     authority: signer,
                     bet,
@@ -200,6 +203,7 @@ export class BetAndWinClient {
         } else {
             ix = createBetSolInstruction(
                 {
+                    bettingVault,
                     feeVault: vault,
                     authority: signer,
                     bet,
@@ -375,6 +379,10 @@ class BetAndWinPDA {
         config.toBuffer(),
     ])
 
+    bettingVault = (betting: web3.PublicKey) => this.pda([
+        betting.toBuffer(),
+    ])
+
     user = (wallet: web3.PublicKey) => this.pda([
         Buffer.from(USER_SEED_PREFIX),
         wallet.toBuffer(),
@@ -415,6 +423,8 @@ interface BetAndWinClientProps {
 
 interface BetProps {
     betting: web3.PublicKey,
+    amount: number,
+    choice: number, // 1 -> left; 2 -> right
 }
 
 interface CreateBettingProps {

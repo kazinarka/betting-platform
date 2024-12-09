@@ -48,6 +48,7 @@ export const betTokenStruct = new beet.FixableBeetArgsStruct<
  * @property [_writable_] bet
  * @property [_writable_] config
  * @property [_writable_] feeVault
+ * @property [_writable_] bettingVault
  * @property [_writable_] source
  * @property [_writable_] destination
  * @property [_writable_] destinationConfig
@@ -67,6 +68,7 @@ export type BetTokenInstructionAccounts = {
   bet: web3.PublicKey
   config: web3.PublicKey
   feeVault: web3.PublicKey
+  bettingVault: web3.PublicKey
   source: web3.PublicKey
   destination: web3.PublicKey
   destinationConfig: web3.PublicKey
@@ -139,6 +141,11 @@ export function createBetTokenInstruction(
     },
     {
       pubkey: accounts.feeVault,
+      isWritable: true,
+      isSigner: false,
+    },
+    {
+      pubkey: accounts.bettingVault,
       isWritable: true,
       isSigner: false,
     },

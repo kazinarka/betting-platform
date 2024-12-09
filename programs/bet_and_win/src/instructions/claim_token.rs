@@ -3,11 +3,11 @@ use anchor_spl::token;
 
 use crate::{state::{Betting, Bet}, errors::ErrorCode, state};
 
-pub fn handle(ctx: Context<ClaimToken>, name: String) -> Result<()> {
+pub fn handle(ctx: Context<ClaimToken>, _name: String) -> Result<()> {
     let betting = &ctx.accounts.betting;
     let bet = &mut ctx.accounts.bet;
-    let manager = ctx.accounts.manager.key();
-    let vault_authority_seeds = [Betting::SEED, manager.as_ref(), name.as_bytes(), &[ctx.bumps["betting_vault"]]];
+    let betting_key = betting.key();
+    let vault_authority_seeds = [betting_key.as_ref(), &[ctx.bumps["betting_vault"]]];
 
     let choice = match bet.choice {
         1 => state::Result::Left,
@@ -80,7 +80,7 @@ pub struct ClaimToken<'info> {
     pub bet: Box<Account<'info, Bet>>,
 
     /// CHECK: betting vault
-    #[account(mut, seeds = [Betting::SEED, manager.key().as_ref(), name.as_bytes()], bump, address = betting.key())]
+    #[account(mut, seeds = [betting.key().as_ref()], bump)]
     pub betting_vault: AccountInfo<'info>,
 
     #[account(

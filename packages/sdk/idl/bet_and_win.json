@@ -222,6 +222,11 @@
           "isSigner": false
         },
         {
+          "name": "bettingVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
           "name": "systemProgram",
           "isMut": false,
           "isSigner": false
@@ -282,6 +287,11 @@
         },
         {
           "name": "feeVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "bettingVault",
           "isMut": true,
           "isSigner": false
         },
