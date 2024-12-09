@@ -415,8 +415,6 @@ interface BetAndWinClientProps {
 
 interface BetProps {
     betting: web3.PublicKey,
-    amount: number,
-    choice: number, // 1 -> left; 2 -> right
 }
 
 interface CreateBettingProps {
