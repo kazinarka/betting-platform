@@ -162,8 +162,6 @@ export class BetAndWinClient {
         const [vault] = await this.pda.vault(config)
         const [bettingVault] = await this.pda.bettingVault(props.betting)
 
-        const amount = new BN(props.amount)
-
         let referral = userData?.referral == null ? signer : userData.referral
 
         let ix
@@ -195,7 +193,7 @@ export class BetAndWinClient {
                     user
                 },
                 {
-                    amount: amount.mul(new BN(10 ** mint.decimals)),
+                    amount: new BN((props.amount * 10 ** mint.decimals).toString()),
                     choice: props.choice,
                     name: betting.name
                 }
@@ -214,7 +212,7 @@ export class BetAndWinClient {
                     user
                 },
                 {
-                    amount: amount.mul(new BN(1e9)),
+                    amount: new BN((props.amount * 1e9).toString()),
                     choice: props.choice,
                     name: betting.name
                 }
@@ -321,8 +319,6 @@ export class BetAndWinClient {
         const [config] = await this.pda.config()
         const [vault] = await this.pda.vault(config)
 
-        const amount = new BN(props.amount)
-
         let ix;
 
         if (props.token) {
@@ -343,7 +339,7 @@ export class BetAndWinClient {
 
                 },
                 {
-                    amount: amount.mul(new BN(10 ** mint.decimals))
+                    amount: new BN((props.amount * 10 ** mint.decimals).toString())
                 },
             )
         } else {
@@ -355,7 +351,7 @@ export class BetAndWinClient {
                     receiver: props.receiver
                 },
                 {
-                    amount: amount.mul(new BN(1e9))
+                    amount: new BN((props.amount * 1e9).toString())
                 },
             )
         }
