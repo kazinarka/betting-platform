@@ -164,7 +164,7 @@ export class BetAndWinClient {
 
         const amount = new BN(props.amount)
 
-        let referral = userData.referral == null ? signer : userData.referral
+        let referral = userData?.referral == null ? signer : userData.referral
 
         let ix
         if (betting.token != null) {
