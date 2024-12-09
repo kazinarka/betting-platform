@@ -157,6 +157,10 @@ pub struct BetToken<'info> {
     )]
     pub config: Box<Account<'info, Config>>,
 
+    /// CHECK: fee vault
+    #[account(mut, seeds = [config.key().as_ref()], bump)]
+    pub fee_vault: AccountInfo<'info>,
+
     #[account(
         mut,
         associated_token::mint = token,
@@ -174,7 +178,7 @@ pub struct BetToken<'info> {
     #[account(
         mut,
         associated_token::mint = token,
-        associated_token::authority = config,
+        associated_token::authority = fee_vault,
     )]
     pub destination_config: Box<Account<'info, token::TokenAccount>>,
 
