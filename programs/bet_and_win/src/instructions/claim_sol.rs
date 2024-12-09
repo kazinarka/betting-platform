@@ -14,7 +14,7 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
         _ => state::Result::Right
     };
 
-    let amount = match betting.result {
+    let mut amount = match betting.result {
         state::Result::Undefined => {
             return Err(ErrorCode::BettingStillOpened.into());
         }
@@ -27,8 +27,8 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
                     _ => (betting.left_token_amount.clone(), betting.right_token_amount.clone())
                 };
 
-                let bet_share_percent = bet_total_amount as f64 / bet.amount.clone() as f64;
-                let reward_amount = (reward_total_amount as f64 / 100f64 * bet_share_percent).floor() as u64;
+                let bet_share_percent = bet.amount.clone() as f64 / bet_total_amount as f64;
+                let reward_amount = (reward_total_amount as f64 * bet_share_percent).floor() as u64;
 
                 bet.amount.clone() + reward_amount
             } else {
@@ -36,6 +36,14 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
             }
         }
     };
+
+    let rent = Rent::get()?;
+    let min_balance = rent.minimum_balance(ctx.accounts.betting_vault.to_account_info().data_len());
+    let betting_balance = ctx.accounts.betting_vault.lamports();
+
+    if betting_balance - amount.clone() < min_balance {
+        amount = betting_balance.clone();
+    }
 
     if amount != 0 {
         system_program::transfer(

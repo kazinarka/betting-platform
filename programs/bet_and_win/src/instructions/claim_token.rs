@@ -27,8 +27,8 @@ pub fn handle(ctx: Context<ClaimToken>, _name: String) -> Result<()> {
                     _ => (betting.left_token_amount.clone(), betting.right_token_amount.clone())
                 };
 
-                let bet_share_percent = bet_total_amount as f64 / bet.amount.clone() as f64;
-                let reward_amount = (reward_total_amount as f64 / 100f64 * bet_share_percent).floor() as u64;
+                let bet_share_percent = bet.amount.clone() as f64 / bet_total_amount as f64;
+                let reward_amount = (reward_total_amount as f64 * bet_share_percent).floor() as u64;
 
                 bet.amount.clone() + reward_amount
             } else {
