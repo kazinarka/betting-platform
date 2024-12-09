@@ -1,0 +1,394 @@
+import type { Address, Program } from '@coral-xyz/anchor'
+import { BN } from '@coral-xyz/anchor'
+import { web3 } from '@coral-xyz/anchor'
+import { getOrCreateAssociatedTokenAccount, getMint } from '@solana/spl-token'
+import type { Config, User, Betting, Bet } from './generated'
+import {
+    PROGRAM_ID,
+    createClaimSolPlatformFeeInstruction,
+    createClaimTokenPlatformFeeInstruction,
+    createUpdateConfigInstruction,
+    createRegistrateUserInstruction,
+    createCreateBettingInstruction,
+    createBetSolInstruction,
+    createBetTokenInstruction,
+    createUpdateBettingInstruction
+} from './generated'
+import IDL from '../idl/bet_and_win.json'
+import {PublicKey} from "@solana/web3.js";
+
+const CONFIG_SEED_PREFIX = 'config'
+const USER_SEED_PREFIX = 'user'
+const BETTING_SEED_PREFIX = 'betting'
+const BET_SEED_PREFIX = 'bet'
+
+export class BetAndWinClient {
+    static programId = PROGRAM_ID
+    static IDL = IDL
+
+    constructor(private readonly props: BetAndWinClientProps) {}
+
+    get program() {
+        return this.props.program
+    }
+
+    get wallet() {
+        return this.props.wallet
+    }
+
+    get pda() {
+        return new BetAndWinPDA()
+    }
+
+    // Fetch functions
+    async fetchBalance(token?: PublicKey) {
+        const connection = this.program.provider.connection;
+        if (token) {
+            const tokenAccount = await connection.getTokenAccountsByOwner(
+                this.wallet.publicKey,
+                { mint: token }
+            );
+
+            if (tokenAccount.value.length === 0) {
+                return 0;
+            }
+
+            const tokenBalance = await connection.getTokenAccountBalance(tokenAccount.value[0].pubkey);
+            return tokenBalance.value.uiAmount;
+        } else {
+            const balance = await connection.getBalance(this.wallet.publicKey);
+            return balance / 1e9;
+        }
+    }
+
+    async fetchConfig(address: Address) {
+        return await this.program.account.config.fetchNullable(address) as unknown as Config
+    }
+
+    async fetchUser(address: Address) {
+        return await this.program.account.user.fetchNullable(address) as unknown as User
+    }
+
+    async fetchBetting(address: Address) {
+        return await this.program.account.betting.fetchNullable(address) as unknown as Betting
+    }
+
+    async fetchBet(address: Address) {
+        return await this.program.account.bet.fetchNullable(address) as unknown as Bet
+    }
+
+    // Functions that construct instructions using pre-generated sdk
+    async updateBetting(props: UpdateBettingProps) {
+        const signer = this.wallet.publicKey
+        const bettingData = await this.fetchBetting(props.betting)
+
+        const ix = createUpdateBettingInstruction(
+            {
+                betting: props.betting,
+                manager: bettingData.manager,
+                referee: signer
+            },
+            {
+                choice: props.choice,
+                name: bettingData.name
+            },
+        )
+        const tx = new web3.Transaction().add(ix)
+
+        return {
+            tx,
+            betting: props.betting,
+        }
+    }
+
+    async bet(props: BetProps) {
+        const signer = this.wallet.publicKey
+        const betting = await this.fetchBetting(props.betting)
+        const [bet] = await this.pda.bet(signer, props.betting)
+        const [config] = await this.pda.config()
+        const [user] = await this.pda.user(signer)
+        const userData = await this.fetchUser(user)
+        const [vault] = await this.pda.vault(config)
+
+        const amount = new BN(props.amount)
+
+        let referral = userData.referral == null ? signer : userData.referral
+
+        let ix
+        if (betting.token != null) {
+            const source = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, this.wallet.publicKey)).address
+            const destination = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, props.betting, true)).address
+            const destinationConfig = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, vault, true)).address
+            const destinationManager = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, betting.manager)).address
+            const destinationReferral = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, referral)).address
+
+            const mint = await getMint(this.program.provider.connection, betting.token)
+
+            ix = createBetTokenInstruction(
+                {
+                    feeVault: vault,
+                    authority: signer,
+                    bet,
+                    betting: props.betting,
+                    config,
+                    destination,
+                    destinationConfig,
+                    destinationManager,
+                    destinationReferral,
+                    manager: betting.manager,
+                    referral,
+                    source,
+                    token: betting.token,
+                    user
+                },
+                {
+                    amount: amount.mul(new BN(10 ** mint.decimals)),
+                    choice: props.choice,
+                    name: betting.name
+                }
+            )
+        } else {
+            ix = createBetSolInstruction(
+                {
+                    feeVault: vault,
+                    authority: signer,
+                    bet,
+                    betting: props.betting,
+                    config,
+                    manager: betting.manager,
+                    referral,
+                    user
+                },
+                {
+                    amount: amount.mul(new BN(1e9)),
+                    choice: props.choice,
+                    name: betting.name
+                }
+            )
+        }
+
+        const tx = new web3.Transaction().add(ix)
+
+        return {
+            tx,
+            betting: props.betting,
+            user,
+            bet,
+            config
+        }
+    }
+
+    async createBetting(props: CreateBettingProps) {
+        const manager = this.wallet.publicKey
+        const [betting] = await this.pda.betting(manager, props.name)
+
+        const startTime = Math.floor(props.startTime.getTime() / 1000);
+        const endTime = Math.floor(props.endTime.getTime() / 1000);
+
+        if (props.token) {
+            await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, props.token, manager)
+        }
+
+        const ix = createCreateBettingInstruction(
+            {
+                betting,
+                manager,
+                referee: props.referee
+            },
+            {
+                args: {
+                    name: props.name,
+                    description: props.description,
+                    leftOption: props.leftOption,
+                    rightOption: props.rightOption,
+                    fee: props.fee,
+                    startTime,
+                    endTime,
+                    token: props.token
+                }
+            },
+        )
+        const tx = new web3.Transaction().add(ix)
+
+        return {
+            tx,
+            betting,
+        }
+    }
+
+    async registrateUser(props: RegistrateUserProps) {
+        const signer = this.wallet.publicKey
+        const [user] = await this.pda.user(signer)
+
+        const ix = createRegistrateUserInstruction(
+            {
+                user,
+                authority: signer
+            },
+            {
+                referral: props.referral
+            },
+        )
+        const tx = new web3.Transaction().add(ix)
+
+        return {
+            tx,
+            user,
+        }
+    }
+
+    async updateConfig(props: UpdateConfigProps) {
+        const signer = this.wallet.publicKey
+        const [config] = await this.pda.config()
+
+        const ix = createUpdateConfigInstruction(
+            {
+                authority: signer,
+                config
+            },
+            {
+                args: {
+                    admin: props.admin,
+                    referralFee: props.referralFee,
+                    platformFee: props.platformFee
+                }
+            },
+        )
+        const tx = new web3.Transaction().add(ix)
+
+        return {
+            tx,
+            config,
+        }
+    }
+
+    async claimPlatformFee(props: ClaimPlatformFeeProps) {
+        const signer = this.wallet.publicKey
+        const [config] = await this.pda.config()
+        const [vault] = await this.pda.vault(config)
+
+        const amount = new BN(props.amount)
+
+        let ix;
+
+        if (props.token) {
+            const destination = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, props.token, signer)).address
+            const source = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, props.token, vault, true)).address
+
+            const mint = await getMint(this.program.provider.connection, props.token)
+
+            ix = createClaimTokenPlatformFeeInstruction(
+                {
+                    feeVault: vault,
+                    authority: signer,
+                    config,
+                    destination,
+                    receiver: props.receiver,
+                    source,
+                    token: props.token
+
+                },
+                {
+                    amount: amount.mul(new BN(10 ** mint.decimals))
+                },
+            )
+        } else {
+            ix = createClaimSolPlatformFeeInstruction(
+                {
+                    feeVault: vault,
+                    authority: signer,
+                    config,
+                    receiver: props.receiver
+                },
+                {
+                    amount: amount.mul(new BN(1e9))
+                },
+            )
+        }
+
+        const tx = new web3.Transaction().add(ix)
+
+        return {
+            tx,
+            config,
+        }
+    }
+}
+
+// PDA searching functions
+class BetAndWinPDA {
+    config = () => this.pda([
+        Buffer.from(CONFIG_SEED_PREFIX),
+    ])
+
+    vault = (config: web3.PublicKey) => this.pda([
+        config.toBuffer(),
+    ])
+
+    user = (wallet: web3.PublicKey) => this.pda([
+        Buffer.from(USER_SEED_PREFIX),
+        wallet.toBuffer(),
+    ])
+
+    betting = (wallet: web3.PublicKey, name: string) => this.pda([
+        Buffer.from(BETTING_SEED_PREFIX),
+        wallet.toBuffer(),
+        Buffer.from(name)
+    ])
+
+    bet = (wallet: web3.PublicKey, betting: web3.PublicKey) => this.pda([
+        Buffer.from(BET_SEED_PREFIX),
+        wallet.toBuffer(),
+        betting.toBuffer(),
+    ])
+
+    private async pda(seeds: Array<Buffer | Uint8Array>) {
+        return await web3.PublicKey.findProgramAddress(seeds, BetAndWinClient.programId)
+    }
+}
+
+// Interfaces for instruction-constructing functions
+interface UpdateBettingProps {
+    betting: web3.PublicKey,
+    choice: number
+}
+
+interface BetAndWinClientProps {
+    wallet: web3.Keypair
+    // @ts-ignore
+    program: Program<typeof IDL>
+}
+
+interface BetProps {
+    betting: web3.PublicKey,
+    amount: number,
+    choice: number, // 1 -> left; 2 -> right
+}
+
+interface CreateBettingProps {
+    referee: web3.PublicKey,
+    name: string,
+    description: string,
+    leftOption: string,
+    rightOption: string,
+    fee: number,
+    startTime: Date,
+    endTime: Date,
+    token?: web3.PublicKey
+}
+
+interface RegistrateUserProps {
+    referral?: web3.PublicKey,
+}
+
+interface UpdateConfigProps {
+    admin?: web3.PublicKey,
+    referralFee?: number,
+    platformFee?: number,
+}
+
+interface ClaimPlatformFeeProps {
+    amount: number,
+    receiver: web3.PublicKey,
+    token?: web3.PublicKey,
+}

@@ -1,30 +1,738 @@
 {
-  "address": "8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr",
-  "metadata": {
-    "name": "bet_and_win",
-    "version": "0.1.0",
-    "spec": "0.1.0",
-    "description": "Created with Anchor",
-    "address": "8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr",
-    "origin": "anchor",
-    "binaryVersion": "0.30.1",
-    "libVersion": "0.30.1"
-  },
+  "version": "0.1.0",
+  "name": "bet_and_win",
   "instructions": [
     {
-      "name": "initialize",
-      "discriminator": [
-        175,
-        175,
-        109,
-        31,
-        13,
-        152,
-        155,
-        237
+      "name": "updateConfig",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
       ],
-      "accounts": [],
-      "args": []
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": "UpdateConfigArgs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "claimSolPlatformFee",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "feeVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "receiver",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claimTokenPlatformFee",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "feeVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "source",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "destination",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "token",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "receiver",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "tokenProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "registrateUser",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "user",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "referral",
+          "type": {
+            "option": "publicKey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "createBetting",
+      "accounts": [
+        {
+          "name": "manager",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "referee",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "betting",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": "CreateBettingArgs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "betSol",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "manager",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "referral",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "betting",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "user",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "bet",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "feeVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "choice",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "betToken",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "manager",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "referral",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "betting",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "user",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "bet",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "feeVault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "source",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "destination",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "destinationConfig",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "destinationManager",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "destinationReferral",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "token",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "tokenProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "choice",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "updateBetting",
+      "accounts": [
+        {
+          "name": "manager",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "referee",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "betting",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "choice",
+          "type": "u8"
+        }
+      ]
     }
-  ]
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "Admin address"
+            ],
+            "type": "publicKey"
+          },
+          {
+            "name": "referralFee",
+            "docs": [
+              "Referral share percent"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "platformFee",
+            "docs": [
+              "Fee that takes platform for each bet"
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "User",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "docs": [
+              "User wallet address"
+            ],
+            "type": "publicKey"
+          },
+          {
+            "name": "referral",
+            "docs": [
+              "Referral wallet address"
+            ],
+            "type": {
+              "option": "publicKey"
+            }
+          },
+          {
+            "name": "totalBets",
+            "docs": [
+              "Total amount of bets made by the user"
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Betting",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "manager",
+            "docs": [
+              "Manager wallet address"
+            ],
+            "type": "publicKey"
+          },
+          {
+            "name": "referee",
+            "docs": [
+              "Referee wallet address"
+            ],
+            "type": "publicKey"
+          },
+          {
+            "name": "fee",
+            "docs": [
+              "Manager fee"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "name",
+            "docs": [
+              "Betting name"
+            ],
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "docs": [
+              "Betting description"
+            ],
+            "type": "string"
+          },
+          {
+            "name": "leftOption",
+            "docs": [
+              "Left option name"
+            ],
+            "type": "string"
+          },
+          {
+            "name": "rightOption",
+            "docs": [
+              "Right option name"
+            ],
+            "type": "string"
+          },
+          {
+            "name": "leftVotesAmount",
+            "docs": [
+              "Amount of votes for left option"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "rightVotesAmount",
+            "docs": [
+              "Amount of votes for right option"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "leftTokenAmount",
+            "docs": [
+              "Total amount of tokens locked by left option"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "rightTokenAmount",
+            "docs": [
+              "Total amount of tokens locked by right option"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "startTime",
+            "docs": [
+              "The unix timestamp at which the betting starts"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "endTime",
+            "docs": [
+              "The unix timestamp at which the betting ends"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "result",
+            "docs": [
+              "Result of betting"
+            ],
+            "type": {
+              "defined": "Result"
+            }
+          },
+          {
+            "name": "token",
+            "docs": [
+              "Bet currency, if None -> SOL"
+            ],
+            "type": {
+              "option": "publicKey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "docs": [
+              "User account address"
+            ],
+            "type": "publicKey"
+          },
+          {
+            "name": "betting",
+            "docs": [
+              "Betting account address"
+            ],
+            "type": "publicKey"
+          },
+          {
+            "name": "amount",
+            "docs": [
+              "Bet amount locked"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "choice",
+            "docs": [
+              "Index of choice (1 - left option, 2 - right option)"
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "types": [
+    {
+      "name": "CreateBettingArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "leftOption",
+            "type": "string"
+          },
+          {
+            "name": "rightOption",
+            "type": "string"
+          },
+          {
+            "name": "fee",
+            "type": "u16"
+          },
+          {
+            "name": "startTime",
+            "type": "i64"
+          },
+          {
+            "name": "endTime",
+            "type": "i64"
+          },
+          {
+            "name": "token",
+            "type": {
+              "option": "publicKey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "UpdateConfigArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": {
+              "option": "publicKey"
+            }
+          },
+          {
+            "name": "referralFee",
+            "type": {
+              "option": "u16"
+            }
+          },
+          {
+            "name": "platformFee",
+            "type": {
+              "option": "u16"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Result",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Undefined"
+          },
+          {
+            "name": "Left"
+          },
+          {
+            "name": "Right"
+          },
+          {
+            "name": "Draw"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Unauthorized action"
+    },
+    {
+      "code": 6001,
+      "name": "InsufficientFunds",
+      "msg": "Insufficient funds"
+    },
+    {
+      "code": 6002,
+      "name": "SelfReferringProhibited",
+      "msg": "Self referring is not allowed"
+    },
+    {
+      "code": 6003,
+      "name": "WrongFee",
+      "msg": "Fee percent can not be grater or equal to 100%"
+    },
+    {
+      "code": 6004,
+      "name": "UnderMinimumBetAmount",
+      "msg": "Bet amount is lower than 1000 lamports"
+    },
+    {
+      "code": 6005,
+      "name": "BettingClosed",
+      "msg": "Betting is closed"
+    },
+    {
+      "code": 6006,
+      "name": "BettingStillOpened",
+      "msg": "Betting is still opened"
+    },
+    {
+      "code": 6007,
+      "name": "WrongReferral",
+      "msg": "Wrong referral passed"
+    },
+    {
+      "code": 6008,
+      "name": "ChangingChoiceProhibited",
+      "msg": "Changing bet choice is not allowed"
+    },
+    {
+      "code": 6009,
+      "name": "WrongChoice",
+      "msg": "Wrong choice of bet side"
+    }
+  ],
+  "metadata": {
+    "address": "8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr",
+    "origin": "anchor",
+    "binaryVersion": "0.28.0",
+    "libVersion": "0.28.0"
+  }
 }
