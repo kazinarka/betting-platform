@@ -12,7 +12,9 @@ import {
     createCreateBettingInstruction,
     createBetSolInstruction,
     createBetTokenInstruction,
-    createUpdateBettingInstruction
+    createUpdateBettingInstruction,
+    createClaimSolInstruction,
+    createClaimTokenInstruction
 } from './generated'
 import IDL from '../idl/bet_and_win.json'
 import {PublicKey} from "@solana/web3.js";
@@ -78,6 +80,54 @@ export class BetAndWinClient {
     }
 
     // Functions that construct instructions using pre-generated sdk
+    async claim(props: BetProps) {
+        const signer = this.wallet.publicKey
+        const betting = await this.fetchBetting(props.betting)
+        const [bet] = await this.pda.bet(signer, props.betting)
+
+        let ix
+        if (betting.token != null) {
+            const source = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, props.betting, true)).address
+            const destination = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, betting.token, this.wallet.publicKey)).address
+
+            ix = createClaimTokenInstruction(
+                {
+                    authority: signer,
+                    bet,
+                    betting: props.betting,
+                    bettingVault: props.betting,
+                    destination,
+                    manager: betting.manager,
+                    source,
+                    token: betting.token
+                },
+                {
+                    name: betting.name
+                }
+            )
+        } else {
+            ix = createClaimSolInstruction(
+                {
+                    authority: signer,
+                    bet,
+                    betting: props.betting,
+                    bettingVault: props.betting,
+                    manager: betting.manager
+                },
+                {
+                    name: betting.name
+                }
+            )
+        }
+
+        const tx = new web3.Transaction().add(ix)
+
+        return {
+            tx,
+            betting: props.betting,
+        }
+    }
+
     async updateBetting(props: UpdateBettingProps) {
         const signer = this.wallet.publicKey
         const bettingData = await this.fetchBetting(props.betting)
@@ -348,6 +398,10 @@ class BetAndWinPDA {
 }
 
 // Interfaces for instruction-constructing functions
+interface ClaimProps {
+    betting: web3.PublicKey,
+}
+
 interface UpdateBettingProps {
     betting: web3.PublicKey,
     choice: number
