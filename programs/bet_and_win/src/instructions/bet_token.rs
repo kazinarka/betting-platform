@@ -15,7 +15,7 @@ pub fn handle(ctx: Context<BetToken>, _name: String, amount: u64, choice: u8) ->
     }
 
     if choice != 1 && choice != 2 {
-        return Err(ErrorCode::ChangingChoiceProhibited.into());
+        return Err(ErrorCode::WrongChoice.into());
     }
 
     if amount < MINIMUM_BET_AMOUNT {
@@ -89,16 +89,19 @@ pub fn handle(ctx: Context<BetToken>, _name: String, amount: u64, choice: u8) ->
         bet_amount,
     ).map_err(|_| ErrorCode::InsufficientFunds)?;
 
-    if choice == 1 {
-        betting.left_votes_amount += 1;
-        betting.left_token_amount += bet_amount.clone();
-    } else if choice == 2 {
-        betting.right_votes_amount += 1;
-        betting.right_token_amount += bet_amount.clone();
+    let mut iterator = 0;
+    if bet.amount == 0 {
+        iterator = 1;
     }
 
-    if bet.amount == 0 {
-        user.total_bets += 1;
+    user.total_bets += iterator.clone();
+
+    if choice == 1 {
+        betting.left_votes_amount += iterator;
+        betting.left_token_amount += bet_amount.clone();
+    } else if choice == 2 {
+        betting.right_votes_amount += iterator;
+        betting.right_token_amount += bet_amount.clone();
     }
 
     bet.user = user.key();
