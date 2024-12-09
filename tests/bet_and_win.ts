@@ -415,12 +415,13 @@ describe("self_staking_nft", () => {
         const [vault] = await managerClient.pda.vault(config)
         const [user] = await managerClient.pda.user(user2Keypair.publicKey)
         let userData = await managerClient.fetchUser(user)
+        const [bettingVault] = await managerClient.pda.bettingVault(solBetting)
 
         const configBalance = await managerProvider.connection.getBalance(vault)
         const managerBalance = await managerProvider.connection.getBalance(bettingData.manager)
         const user2Balance = await managerProvider.connection.getBalance(user2Keypair.publicKey)
         const referralBalance = await managerProvider.connection.getBalance(userData.referral)
-        const bettingBalance = await managerProvider.connection.getBalance(solBetting)
+        const bettingBalance = await managerProvider.connection.getBalance(bettingVault)
 
         const { tx, betting, bet } = await user2Client.bet({
             amount: 1,
@@ -439,7 +440,7 @@ describe("self_staking_nft", () => {
         const managerBalancePost = await managerProvider.connection.getBalance(bettingData.manager)
         const user2BalancePost = await managerProvider.connection.getBalance(user2Keypair.publicKey)
         const referralBalancePost = await managerProvider.connection.getBalance(userData.referral)
-        const bettingBalancePost = await managerProvider.connection.getBalance(solBetting)
+        const bettingBalancePost = await managerProvider.connection.getBalance(bettingVault)
 
         userData = await managerClient.fetchUser(user)
         const betData = await managerClient.fetchBet(bet)
@@ -464,11 +465,12 @@ describe("self_staking_nft", () => {
         const [vault] = await managerClient.pda.vault(config)
         const [user] = await managerClient.pda.user(user2Keypair.publicKey)
         let userData = await managerClient.fetchUser(user)
+        const [bettingVault] = await managerClient.pda.bettingVault(tokenBetting)
 
         const managerAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, managerKeypair.publicKey)).address
         const user2Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, user2Keypair.publicKey)).address
         const referralAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, userData.referral)).address
-        const bettingAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, tokenBetting, true)).address
+        const bettingAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, bettingVault, true)).address
         const configAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, vault, true)).address
 
         const configBalance = await managerProvider.connection.getTokenAccountBalance(configAssoc)
@@ -534,12 +536,13 @@ describe("self_staking_nft", () => {
         const [vault] = await managerClient.pda.vault(config)
         const [user] = await managerClient.pda.user(user2Keypair.publicKey)
         let userData = await managerClient.fetchUser(user)
+        const [bettingVault] = await managerClient.pda.bettingVault(solBetting)
 
         const configBalance = await managerProvider.connection.getBalance(vault)
         const managerBalance = await managerProvider.connection.getBalance(bettingData.manager)
         const user2Balance = await managerProvider.connection.getBalance(user2Keypair.publicKey)
         const referralBalance = await managerProvider.connection.getBalance(userData.referral)
-        const bettingBalance = await managerProvider.connection.getBalance(solBetting)
+        const bettingBalance = await managerProvider.connection.getBalance(bettingVault)
 
         const { tx: tx1, bet: bet1 } = await user2Client.bet({
             amount: 2,
@@ -558,7 +561,7 @@ describe("self_staking_nft", () => {
         const managerBalancePost = await managerProvider.connection.getBalance(bettingData.manager)
         const user2BalancePost = await managerProvider.connection.getBalance(user2Keypair.publicKey)
         const referralBalancePost = await managerProvider.connection.getBalance(userData.referral)
-        const bettingBalancePost = await managerProvider.connection.getBalance(solBetting)
+        const bettingBalancePost = await managerProvider.connection.getBalance(bettingVault)
 
         userData = await managerClient.fetchUser(user)
         let betData = await managerClient.fetchBet(bet1)
@@ -575,11 +578,12 @@ describe("self_staking_nft", () => {
 
         bettingData = await managerClient.fetchBetting(tokenBetting)
         userData = await managerClient.fetchUser(user)
+        const [bettingVaultToken] = await managerClient.pda.bettingVault(tokenBetting)
 
         const managerAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, managerKeypair.publicKey)).address
         const user2Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, user2Keypair.publicKey)).address
         const referralAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, userData.referral)).address
-        const bettingAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, tokenBetting, true)).address
+        const bettingAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, bettingVaultToken, true)).address
         const configAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, vault, true)).address
 
         const configBalanceToken = await managerProvider.connection.getTokenAccountBalance(configAssoc)
@@ -731,6 +735,280 @@ describe("self_staking_nft", () => {
             console.log(e)
             throw e
         }
+    });
+
+    it("User can claim rewards if betting still closed", async () => {
+        const startTime = Date.now();
+        const { tx: tx1, betting: betting1 } = await managerClient.createBetting({
+            description: "DESCRIPTION",
+            endTime: new Date(startTime + 5000),
+            fee: 50,
+            leftOption: "UP",
+            name: "Betting #1",
+            referee: refereeKeypair.publicKey,
+            rightOption: "DOWN",
+            startTime: new Date(startTime - 100000),
+        })
+
+        solBetting = betting1
+
+        try {
+            await managerProvider.sendAndConfirm(tx1, [refereeKeypair])
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx2, betting: betting2 } = await managerClient.createBetting({
+            description: "DESCRIPTION",
+            endTime: new Date(startTime + 5000),
+            fee: 50,
+            leftOption: "UP",
+            name: "Betting #2",
+            referee: refereeKeypair.publicKey,
+            rightOption: "DOWN",
+            startTime: new Date(startTime - 100000),
+            token: mint
+        })
+
+        tokenBetting = betting2
+
+        try {
+            await managerProvider.sendAndConfirm(tx2, [refereeKeypair])
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx3 } = await user1Client.bet({
+            amount: 1,
+            betting: solBetting,
+            choice: 1
+        })
+
+        try {
+            await user1Provider.sendAndConfirm(tx3)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx4 } = await user2Client.bet({
+            amount: 2,
+            betting: solBetting,
+            choice: 1
+        })
+
+        try {
+            await user2Provider.sendAndConfirm(tx4)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: txReg } = await user3Client.registrateUser({})
+
+        try {
+            await user3Provider.sendAndConfirm(txReg)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx5 } = await user3Client.bet({
+            amount: 1,
+            betting: solBetting,
+            choice: 2
+        })
+
+        try {
+            await user3Provider.sendAndConfirm(tx5)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx6 } = await user1Client.bet({
+            amount: 1,
+            betting: tokenBetting,
+            choice: 1
+        })
+
+        try {
+            await user1Provider.sendAndConfirm(tx6)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx7 } = await user2Client.bet({
+            amount: 2,
+            betting: tokenBetting,
+            choice: 1
+        })
+
+        try {
+            await user2Provider.sendAndConfirm(tx7)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx8 } = await user3Client.bet({
+            amount: 1,
+            betting: tokenBetting,
+            choice: 2
+        })
+
+        try {
+            await user3Provider.sendAndConfirm(tx8)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx } = await user2Client.claim({
+            betting: solBetting
+        })
+
+        try {
+            await user2Provider.sendAndConfirm(tx)
+            assert.ok(false)
+        } catch {
+            assert.ok(true)
+        }
+    });
+
+    it("User can claim rewards if betting ended", async () => {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+
+        const { tx: tx1 } = await refereeClient.updateBetting({
+            betting: solBetting,
+            choice: 1
+        })
+
+        try {
+            await refereeProvider.sendAndConfirm(tx1)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx2 } = await refereeClient.updateBetting({
+            betting: tokenBetting,
+            choice: 3
+        })
+
+        try {
+            await refereeProvider.sendAndConfirm(tx2)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const [bettingVault] = await managerClient.pda.bettingVault(solBetting)
+        const [bettingVaultToken] = await managerClient.pda.bettingVault(tokenBetting)
+
+        const user1Balance = await managerProvider.connection.getBalance(user1Keypair.publicKey)
+        const user2Balance = await managerProvider.connection.getBalance(user2Keypair.publicKey)
+        const user3Balance = await managerProvider.connection.getBalance(user3Keypair.publicKey)
+        const bettingBalance = await managerProvider.connection.getBalance(bettingVault)
+
+        const { tx: tx3 } = await user1Client.claim({
+            betting: solBetting
+        })
+
+        try {
+            await user1Provider.sendAndConfirm(tx3)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx4 } = await user2Client.claim({
+            betting: solBetting
+        })
+
+        try {
+            await user2Provider.sendAndConfirm(tx4)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx5 } = await user3Client.claim({
+            betting: solBetting
+        })
+
+        try {
+            await user3Provider.sendAndConfirm(tx5)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const user1BalancePost = await managerProvider.connection.getBalance(user1Keypair.publicKey)
+        const user2BalancePost = await managerProvider.connection.getBalance(user2Keypair.publicKey)
+        const user3BalancePost = await managerProvider.connection.getBalance(user3Keypair.publicKey)
+        const bettingBalancePost = await managerProvider.connection.getBalance(bettingVault)
+
+        assert.equal(user1BalancePost - user1Balance, 1204782973) // 1.2 SOL
+        assert.equal(user2BalancePost - user2Balance, 2408116307) // 2.4 SOL
+        assert.equal(user3BalancePost - user3Balance, 1449640) // rent exemption returned
+        assert.equal(bettingBalance - bettingBalancePost, 3610000000) // -3.61 SOL
+
+        const user1Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, user1Keypair, mint, user1Keypair.publicKey)).address
+        const user2Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, user2Keypair, mint, user2Keypair.publicKey)).address
+        const user3Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, user3Keypair, mint, user3Keypair.publicKey)).address
+        const bettingAssoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, managerKeypair, mint, bettingVaultToken, true)).address
+
+        const user1BalanceToken = await managerProvider.connection.getTokenAccountBalance(user1Assoc)
+        const user2BalanceToken = await managerProvider.connection.getTokenAccountBalance(user2Assoc)
+        const user3BalanceToken = await managerProvider.connection.getTokenAccountBalance(user3Assoc)
+        const bettingBalanceToken = await managerProvider.connection.getTokenAccountBalance(bettingAssoc)
+
+        const { tx: tx6 } = await user1Client.claim({
+            betting: tokenBetting
+        })
+
+        try {
+            await user1Provider.sendAndConfirm(tx6)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx7 } = await user2Client.claim({
+            betting: tokenBetting
+        })
+
+        try {
+            await user2Provider.sendAndConfirm(tx7)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const { tx: tx8 } = await user3Client.claim({
+            betting: tokenBetting
+        })
+
+        try {
+            await user3Provider.sendAndConfirm(tx8)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const user1BalanceTokenPost = await managerProvider.connection.getTokenAccountBalance(user1Assoc)
+        const user2BalanceTokenPost = await managerProvider.connection.getTokenAccountBalance(user2Assoc)
+        const user3BalanceTokenPost = await managerProvider.connection.getTokenAccountBalance(user3Assoc)
+        const bettingBalanceTokenPost = await managerProvider.connection.getTokenAccountBalance(bettingAssoc)
+
+        assert.equal(Number(user1BalanceTokenPost.value.amount) - Number(user1BalanceToken.value.amount), 902500000)
+        assert.equal(Number(user2BalanceTokenPost.value.amount) - Number(user2BalanceToken.value.amount), 1805000000)
+        assert.equal(Number(user3BalanceTokenPost.value.amount) - Number(user3BalanceToken.value.amount), 902500000)
+        assert.equal(Number(bettingBalanceTokenPost.value.amount) - Number(bettingBalanceToken.value.amount), -3610000000)
     });
 });
 
