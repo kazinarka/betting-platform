@@ -42,4 +42,12 @@ pub mod bet_and_win {
     pub fn update_betting(ctx: Context<UpdateBetting>, name: String, choice: u8) -> Result<()> {
         update_betting::handle(ctx, name, choice)
     }
+
+    pub fn claim_sol(ctx: Context<ClaimSol>, name: String) -> Result<()> {
+        claim_sol::handle(ctx, name)
+    }
+
+    pub fn claim_token(ctx: Context<ClaimToken>, name: String) -> Result<()> {
+        claim_token::handle(ctx, name)
+    }
 }
