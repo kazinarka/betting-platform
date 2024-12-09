@@ -67,7 +67,7 @@ pub struct ClaimToken<'info> {
     #[account(
         seeds = [Betting::SEED, manager.key().as_ref(), name.as_bytes()],
         bump,
-        constraint = betting.token == None
+        constraint = betting.token == Some(token.key())
     )]
     pub betting: Box<Account<'info, Betting>>,
 
