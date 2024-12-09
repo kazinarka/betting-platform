@@ -30,4 +30,12 @@ pub mod bet_and_win {
     pub fn create_betting(ctx: Context<CreateBetting>, args: CreateBettingArgs) -> Result<()> {
         create_betting::handle(ctx, args)
     }
+
+    pub fn bet_sol(ctx: Context<BetSol>, name: String, amount: u64, choice: u8) -> Result<()> {
+        bet_sol::handle(ctx, name, amount, choice)
+    }
+
+    pub fn bet_token(ctx: Context<BetToken>, name: String, amount: u64, choice: u8) -> Result<()> {
+        bet_token::handle(ctx, name, amount, choice)
+    }
 }

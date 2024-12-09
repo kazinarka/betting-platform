@@ -10,4 +10,14 @@ pub enum ErrorCode {
     SelfReferringProhibited,
     #[msg("Fee percent can not be grater or equal to 100%")]
     WrongFee,
+    #[msg("Bet amount is lower than 1000 lamports")]
+    UnderMinimumBetAmount,
+    #[msg("Betting is closed")]
+    BettingClosed,
+    #[msg("Wrong referral passed")]
+    WrongReferral,
+    #[msg("Changing bet choice is not allowed")]
+    ChangingChoiceProhibited,
+    #[msg("Wrong choice of bet side")]
+    WrongChoice,
 }

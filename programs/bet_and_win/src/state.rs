@@ -1,5 +1,7 @@
 use anchor_lang::prelude::*;
 
+pub const MINIMUM_BET_AMOUNT: u64 = 1000000;
+
 #[account]
 pub struct Config {
     /// Admin address
@@ -84,4 +86,21 @@ pub enum Result {
     Left,
     Right,
     Draw
+}
+
+#[account]
+pub struct Bet {
+    /// User account address
+    pub user: Pubkey,
+    /// Betting account address
+    pub betting: Pubkey,
+    /// Bet amount locked
+    pub amount: u64,
+    /// Index of choice (1 - left option, 2 - right option)
+    pub choice: u8,
+}
+
+impl Bet {
+    pub const SEED: &'static [u8] = b"bet";
+    pub const SIZE: usize = 8 + 32 + 32 + 8 + 1;
 }

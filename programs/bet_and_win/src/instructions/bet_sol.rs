@@ -1,0 +1,154 @@
+use anchor_lang::prelude::*;
+use anchor_lang::system_program;
+
+use crate::{state::{Betting, User, Bet, Config, MINIMUM_BET_AMOUNT}, errors::ErrorCode, state};
+
+pub fn handle(ctx: Context<BetSol>, _name: String, amount: u64, choice: u8) -> Result<()> {
+    let betting = &mut ctx.accounts.betting;
+    let user = &mut ctx.accounts.user;
+    let bet = &mut ctx.accounts.bet;
+    let config = &ctx.accounts.config;
+    let clock = Clock::get()?;
+
+    if bet.choice != 0 && choice != bet.choice {
+        return Err(ErrorCode::ChangingChoiceProhibited.into());
+    }
+
+    if choice != 1 && choice != 2 {
+        return Err(ErrorCode::ChangingChoiceProhibited.into());
+    }
+
+    if amount < MINIMUM_BET_AMOUNT {
+        return Err(ErrorCode::UnderMinimumBetAmount.into());
+    }
+
+    if betting.result != state::Result::Undefined || betting.end_time < clock.unix_timestamp || betting.start_time > clock.unix_timestamp {
+        return Err(ErrorCode::BettingClosed.into());
+    }
+
+    let fee_amount = amount / 1000 * config.platform_fee.clone() as u64;
+    let mut platform_fee_amount = fee_amount.clone();
+    let remaining_amount = amount.clone() - fee_amount;
+    let manager_fee_amount = remaining_amount.clone() / 1000 * betting.fee.clone() as u64;
+    let bet_amount = remaining_amount - manager_fee_amount.clone();
+
+    if user.referral.is_some() {
+        if Some(ctx.accounts.referral.key()) != user.referral {
+            return Err(ErrorCode::WrongReferral.into());
+        }
+
+        let referral_fee_amount = fee_amount.clone() / 1000 * config.referral_fee.clone() as u64;
+        platform_fee_amount -= referral_fee_amount.clone();
+
+        system_program::transfer(
+            CpiContext::new(
+                ctx.accounts.system_program.to_account_info(),
+                system_program::Transfer {
+                    from: ctx.accounts.authority.to_account_info(),
+                    to: ctx.accounts.referral.to_account_info(),
+                },
+            ),
+            referral_fee_amount,
+        ).map_err(|_| ErrorCode::InsufficientFunds)?;
+    }
+
+    system_program::transfer(
+        CpiContext::new(
+            ctx.accounts.system_program.to_account_info(),
+            system_program::Transfer {
+                from: ctx.accounts.authority.to_account_info(),
+                to: ctx.accounts.config.to_account_info(),
+            },
+        ),
+        platform_fee_amount,
+    ).map_err(|_| ErrorCode::InsufficientFunds)?;
+
+    system_program::transfer(
+        CpiContext::new(
+            ctx.accounts.system_program.to_account_info(),
+            system_program::Transfer {
+                from: ctx.accounts.authority.to_account_info(),
+                to: ctx.accounts.manager.to_account_info(),
+            },
+        ),
+        manager_fee_amount,
+    ).map_err(|_| ErrorCode::InsufficientFunds)?;
+
+    system_program::transfer(
+        CpiContext::new(
+            ctx.accounts.system_program.to_account_info(),
+            system_program::Transfer {
+                from: ctx.accounts.authority.to_account_info(),
+                to: betting.to_account_info(),
+            },
+        ),
+        bet_amount,
+    ).map_err(|_| ErrorCode::InsufficientFunds)?;
+
+    if choice == 1 {
+        betting.left_votes_amount += 1;
+        betting.left_token_amount += bet_amount.clone();
+    } else if choice == 2 {
+        betting.right_votes_amount += 1;
+        betting.right_token_amount += bet_amount.clone();
+    }
+
+    if bet.amount == 0 {
+        user.total_bets += 1;
+    }
+
+    bet.user = user.key();
+    bet.amount += bet_amount.clone();
+    bet.betting = betting.key();
+    bet.choice = choice;
+
+    Ok(())
+}
+
+#[derive(Accounts)]
+#[instruction(name: String)]
+pub struct BetSol<'info> {
+    #[account(mut)]
+    pub authority: Signer<'info>,
+
+    /// CHECK: manager wallet
+    #[account(mut)]
+    pub manager: AccountInfo<'info>,
+
+    /// CHECK: referral wallet
+    #[account(mut)]
+    pub referral: AccountInfo<'info>,
+
+    #[account(
+        mut,
+        seeds = [Betting::SEED, manager.key().as_ref(), name.as_bytes()],
+        bump,
+        constraint = betting.token == None
+    )]
+    pub betting: Box<Account<'info, Betting>>,
+
+    #[account(
+        mut,
+        seeds = [User::SEED, authority.key().as_ref()],
+        bump,
+    )]
+    pub user: Box<Account<'info, User>>,
+
+    #[account(
+        init_if_needed,
+        seeds = [Bet::SEED, authority.key().as_ref(), betting.key().as_ref()],
+        bump,
+        payer = authority,
+        space = Bet::SIZE
+    )]
+    pub bet: Box<Account<'info, Bet>>,
+
+    #[account(
+        mut,
+        seeds = [Config::SEED],
+        bump,
+    )]
+    pub config: Box<Account<'info, Config>>,
+
+    pub system_program: Program<'info, System>,
+}
