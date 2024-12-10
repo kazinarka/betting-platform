@@ -82,7 +82,7 @@ export class Config implements ConfigArgs {
    */
   static gpaBuilder(
     programId: web3.PublicKey = new web3.PublicKey(
-      '8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr'
+      'B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj'
     )
   ) {
     return beetSolana.GpaBuilder.fromStruct(programId, configBeet)

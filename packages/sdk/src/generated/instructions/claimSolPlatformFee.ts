@@ -69,7 +69,7 @@ export const claimSolPlatformFeeInstructionDiscriminator = [
 export function createClaimSolPlatformFeeInstruction(
   accounts: ClaimSolPlatformFeeInstructionAccounts,
   args: ClaimSolPlatformFeeInstructionArgs,
-  programId = new web3.PublicKey('8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr')
+  programId = new web3.PublicKey('B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj')
 ) {
   const [data] = claimSolPlatformFeeStruct.serialize({
     instructionDiscriminator: claimSolPlatformFeeInstructionDiscriminator,

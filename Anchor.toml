@@ -5,7 +5,13 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-bet_and_win = "8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr"
+bet_and_win = "B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj"
+
+[programs.devnet]
+bet_and_win = "B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj"
+
+[programs.testnet]
+bet_and_win = "B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj"
 
 [registry]
 url = "https://api.apr.dev"

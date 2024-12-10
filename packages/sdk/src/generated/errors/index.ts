@@ -98,7 +98,7 @@ createErrorFromCodeLookup.set(0x1773, () => new WrongFeeError())
 createErrorFromNameLookup.set('WrongFee', () => new WrongFeeError())
 
 /**
- * UnderMinimumBetAmount: 'Bet amount is lower than 1000 lamports'
+ * UnderMinimumBetAmount: 'Bet amount is lower than 1000000 lamports'
  *
  * @category Errors
  * @category generated
@@ -107,7 +107,7 @@ export class UnderMinimumBetAmountError extends Error {
   readonly code: number = 0x1774
   readonly name: string = 'UnderMinimumBetAmount'
   constructor() {
-    super('Bet amount is lower than 1000 lamports')
+    super('Bet amount is lower than 1000000 lamports')
     if (typeof Error.captureStackTrace === 'function') {
       Error.captureStackTrace(this, UnderMinimumBetAmountError)
     }

@@ -813,7 +813,7 @@
     {
       "code": 6004,
       "name": "UnderMinimumBetAmount",
-      "msg": "Bet amount is lower than 1000 lamports"
+      "msg": "Bet amount is lower than 1000000 lamports"
     },
     {
       "code": 6005,
@@ -842,7 +842,7 @@
     }
   ],
   "metadata": {
-    "address": "8KMQsQmKVudXYFRkjxm2GtQytrJxhkNUZBXgJ2oYwtCr",
+    "address": "B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj",
     "origin": "anchor",
     "binaryVersion": "0.28.0",
     "libVersion": "0.28.0"
