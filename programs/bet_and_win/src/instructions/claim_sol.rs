@@ -14,7 +14,7 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
         _ => state::Result::Right
     };
 
-    let mut amount = match betting.result {
+    let amount = match betting.result {
         state::Result::Undefined => {
             return Err(ErrorCode::BettingStillOpened.into());
         }
@@ -22,10 +22,14 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
             if betting.result == state::Result::Draw {
                 bet.amount.clone()
             } else if betting.result == choice {
-                let (reward_total_amount, bet_total_amount) = match choice {
+                let (reward_total_amount_with_rent, bet_total_amount) = match choice {
                     state::Result::Left => (betting.right_token_amount.clone(), betting.left_token_amount.clone()),
                     _ => (betting.left_token_amount.clone(), betting.right_token_amount.clone())
                 };
+
+                let rent = Rent::get()?;
+                let min_balance = rent.minimum_balance(ctx.accounts.betting_vault.to_account_info().data_len());
+                let reward_total_amount = reward_total_amount_with_rent - min_balance;
 
                 let bet_share_percent = bet.amount.clone() as f64 / bet_total_amount as f64;
                 let reward_amount = (reward_total_amount as f64 * bet_share_percent).floor() as u64;
@@ -36,14 +40,6 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
             }
         }
     };
-
-    let rent = Rent::get()?;
-    let min_balance = rent.minimum_balance(ctx.accounts.betting_vault.to_account_info().data_len());
-    let betting_balance = ctx.accounts.betting_vault.lamports();
-
-    if betting_balance - amount.clone() < min_balance {
-        amount = betting_balance.clone();
-    }
 
     if amount != 0 {
         system_program::transfer(
