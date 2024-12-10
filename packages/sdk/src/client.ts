@@ -238,6 +238,9 @@ export class BetAndWinClient {
         const endTime = Math.floor(props.endTime.getTime() / 1000);
 
         if (props.token) {
+            const [config] = await this.pda.config()
+            const [vault] = await this.pda.vault(config)
+            await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, props.token, vault, true)
             await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, props.token, manager)
         }
 
