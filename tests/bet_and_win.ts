@@ -737,7 +737,7 @@ describe("self_staking_nft", () => {
         }
     });
 
-    it("User can claim rewards if betting still closed", async () => {
+    it("User can not claim rewards if betting still opened", async () => {
         const startTime = Date.now();
         const { tx: tx1, betting: betting1 } = await managerClient.createBetting({
             description: "DESCRIPTION",
