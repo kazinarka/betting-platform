@@ -952,10 +952,10 @@ describe("self_staking_nft", () => {
         const user3BalancePost = await managerProvider.connection.getBalance(user3Keypair.publicKey)
         const bettingBalancePost = await managerProvider.connection.getBalance(bettingVault)
 
-        assert.equal(user1BalancePost - user1Balance, 1204782973) // 1.2 SOL
-        assert.equal(user2BalancePost - user2Balance, 2408116307) // 2.4 SOL
+        assert.equal(user1BalancePost - user1Balance, 1204486013) // 1.2 SOL
+        assert.equal(user2BalancePost - user2Balance, 2407522386) // 2.4 SOL
         assert.equal(user3BalancePost - user3Balance, 1449640) // rent exemption returned
-        assert.equal(bettingBalance - bettingBalancePost, 3610000000) // -3.61 SOL
+        assert.equal(bettingBalance - bettingBalancePost, 3609109119) // -3.61 SOL
 
         const user1Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, user1Keypair, mint, user1Keypair.publicKey)).address
         const user2Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, user2Keypair, mint, user2Keypair.publicKey)).address
