@@ -78,7 +78,6 @@ pub struct ClaimSol<'info> {
         mut,
         seeds = [Bet::SEED, authority.key().as_ref(), betting.key().as_ref()],
         bump,
-        close = authority
     )]
     pub bet: Box<Account<'info, Bet>>,
 
