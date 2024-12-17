@@ -98,9 +98,11 @@ pub struct Bet {
     pub amount: u64,
     /// Index of choice (1 - left option, 2 - right option)
     pub choice: u8,
+    /// Bet time
+    pub timestamp: i64,
 }
 
 impl Bet {
     pub const SEED: &'static [u8] = b"bet";
-    pub const SIZE: usize = 8 + 32 + 32 + 8 + 1;
+    pub const SIZE: usize = 8 + 32 + 32 + 8 + 1 + 8;
 }

@@ -104,6 +104,7 @@ pub fn handle(ctx: Context<BetSol>, _name: String, amount: u64, choice: u8) -> R
     bet.amount += bet_amount.clone();
     bet.betting = betting.key();
     bet.choice = choice;
+    bet.timestamp = clock.unix_timestamp;
 
     Ok(())
 }
