@@ -19,6 +19,7 @@ export type BetArgs = {
   betting: web3.PublicKey
   amount: beet.bignum
   choice: number
+  timestamp: beet.bignum
 }
 
 export const betDiscriminator = [147, 23, 35, 59, 15, 75, 155, 32]
@@ -34,14 +35,21 @@ export class Bet implements BetArgs {
     readonly user: web3.PublicKey,
     readonly betting: web3.PublicKey,
     readonly amount: beet.bignum,
-    readonly choice: number
+    readonly choice: number,
+    readonly timestamp: beet.bignum
   ) {}
 
   /**
    * Creates a {@link Bet} instance from the provided args.
    */
   static fromArgs(args: BetArgs) {
-    return new Bet(args.user, args.betting, args.amount, args.choice)
+    return new Bet(
+      args.user,
+      args.betting,
+      args.amount,
+      args.choice,
+      args.timestamp
+    )
   }
 
   /**
@@ -161,6 +169,17 @@ export class Bet implements BetArgs {
         return x
       })(),
       choice: this.choice,
+      timestamp: (() => {
+        const x = <{ toNumber: () => number }>this.timestamp
+        if (typeof x.toNumber === 'function') {
+          try {
+            return x.toNumber()
+          } catch (_) {
+            return x
+          }
+        }
+        return x
+      })(),
     }
   }
 }
@@ -181,6 +200,7 @@ export const betBeet = new beet.BeetStruct<
     ['betting', beetSolana.publicKey],
     ['amount', beet.u64],
     ['choice', beet.u8],
+    ['timestamp', beet.i64],
   ],
   Bet.fromArgs,
   'Bet'

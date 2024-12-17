@@ -694,6 +694,13 @@
               "Index of choice (1 - left option, 2 - right option)"
             ],
             "type": "u8"
+          },
+          {
+            "name": "timestamp",
+            "docs": [
+              "Bet time"
+            ],
+            "type": "i64"
           }
         ]
       }
