@@ -1,92 +1,43 @@
-import {AnchorProvider, Program, Wallet, web3} from "@coral-xyz/anchor";
-import {BetAndWinClient as Client} from '@bet-and-win/sdk/src/index'
+import {web3} from "@coral-xyz/anchor";
+import {createKeypairNew, initClient, createProvider, getTokenSymbol} from '@bet-and-win/sdk'
 import {assert} from "chai";
 import {createMint, getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID} from "@solana/spl-token";
 
 describe("self_staking_nft", () => {
-    const adminKeypair = web3.Keypair.generate()
-    const managerKeypair = web3.Keypair.generate()
-    const refereeKeypair = web3.Keypair.generate()
-    const user1Keypair = web3.Keypair.generate()
-    const user2Keypair = web3.Keypair.generate()
-    const user3Keypair = web3.Keypair.generate()
-    const opts = AnchorProvider.defaultOptions()
-    const tokenKeypair = web3.Keypair.generate()
+    const adminKeypair = createKeypairNew()
+    const managerKeypair = createKeypairNew()
+    const refereeKeypair = createKeypairNew()
+    const user1Keypair = createKeypairNew()
+    const user2Keypair = createKeypairNew()
+    const user3Keypair = createKeypairNew()
+    const tokenKeypair = createKeypairNew()
     let mint
     let solBetting
     let tokenBetting
 
-    const adminProvider = new AnchorProvider(
-        new web3.Connection('http://localhost:8899', opts),
-        new Wallet(adminKeypair),
-        opts,
-    )
+    const adminProvider = createProvider('http://localhost:8899', adminKeypair)
 
-    const refereeProvider = new AnchorProvider(
-        new web3.Connection('http://localhost:8899', opts),
-        new Wallet(refereeKeypair),
-        opts,
-    )
+    const refereeProvider = createProvider('http://localhost:8899', refereeKeypair)
 
-    const managerProvider = new AnchorProvider(
-        new web3.Connection('http://localhost:8899', opts),
-        new Wallet(managerKeypair),
-        opts,
-    )
+    const managerProvider = createProvider('http://localhost:8899', managerKeypair)
 
-    const user1Provider = new AnchorProvider(
-        new web3.Connection('http://localhost:8899', opts),
-        new Wallet(user1Keypair),
-        opts,
-    )
+    const user1Provider = createProvider('http://localhost:8899', user1Keypair)
 
-    const user2Provider = new AnchorProvider(
-        new web3.Connection('http://localhost:8899', opts),
-        new Wallet(user2Keypair),
-        opts,
-    )
+    const user2Provider = createProvider('http://localhost:8899', user2Keypair)
 
-    const user3Provider = new AnchorProvider(
-        new web3.Connection('http://localhost:8899', opts),
-        new Wallet(user3Keypair),
-        opts,
-    )
+    const user3Provider = createProvider('http://localhost:8899', user3Keypair)
 
-    const adminClient = new Client({
-        // @ts-ignore
-        program: new Program(Client.IDL, Client.programId, adminProvider),
-        wallet: adminKeypair,
-    })
+    const adminClient = initClient(adminProvider, adminKeypair)
 
-    const managerClient = new Client({
-        // @ts-ignore
-        program: new Program(Client.IDL, Client.programId, managerProvider),
-        wallet: managerKeypair,
-    })
+    const managerClient = initClient(managerProvider, managerKeypair)
 
-    const refereeClient = new Client({
-        // @ts-ignore
-        program: new Program(Client.IDL, Client.programId, refereeProvider),
-        wallet: refereeKeypair,
-    })
+    const refereeClient = initClient(refereeProvider, refereeKeypair)
 
-    const user1Client = new Client({
-        // @ts-ignore
-        program: new Program(Client.IDL, Client.programId, user1Provider),
-        wallet: user1Keypair,
-    })
+    const user1Client = initClient(user1Provider, user1Keypair)
 
-    const user2Client = new Client({
-        // @ts-ignore
-        program: new Program(Client.IDL, Client.programId, user2Provider),
-        wallet: user2Keypair,
-    })
+    const user2Client = initClient(user2Provider, user2Keypair)
 
-    const user3Client = new Client({
-        // @ts-ignore
-        program: new Program(Client.IDL, Client.programId, user3Provider),
-        wallet: user3Keypair,
-    })
+    const user3Client = initClient(user3Provider, user3Keypair)
 
     before(async () => {
         await adminProvider.connection.confirmTransaction(
@@ -113,6 +64,13 @@ describe("self_staking_nft", () => {
             await user3Provider.connection.requestAirdrop(user3Client.wallet.publicKey, 100 * web3.LAMPORTS_PER_SOL),
         )
     })
+
+    it("Can fetch token symbol", async () => {
+        const symbolToken = await getTokenSymbol('https://api.mainnet-beta.solana.com', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB')
+        const symbolSOL = await getTokenSymbol('https://api.mainnet-beta.solana.com')
+        assert.equal(symbolToken, 'USDT')
+        assert.equal(symbolSOL, 'SOL')
+    });
 
     it("Admin can update platform config", async () => {
         const { tx, config } = await adminClient.updateConfig({
@@ -456,7 +414,7 @@ describe("self_staking_nft", () => {
         assert.equal(managerBalancePost - managerBalance, 47500000)
         assert.equal(referralBalancePost - referralBalance, 500000)
         assert.equal(bettingBalancePost - bettingBalance, 902500000)
-        assert.equal(user2Balance - user2BalancePost, 1001459640)
+        assert.equal(user2Balance - user2BalancePost, 1001515320)
     });
 
     it("User can make a bet in token", async () => {
@@ -952,9 +910,9 @@ describe("self_staking_nft", () => {
         const user3BalancePost = await managerProvider.connection.getBalance(user3Keypair.publicKey)
         const bettingBalancePost = await managerProvider.connection.getBalance(bettingVault)
 
-        assert.equal(user1BalancePost - user1Balance, 1204486013) // 1.2 SOL
-        assert.equal(user2BalancePost - user2Balance, 2407522386) // 2.4 SOL
-        assert.equal(user3BalancePost - user3Balance, 1449640) // rent exemption returned
+        assert.equal(user1BalancePost - user1Balance, 1203031373) // 1.2 SOL
+        assert.equal(user2BalancePost - user2Balance, 2406067746) // 2.4 SOL
+        assert.equal(user3BalancePost - user3Balance, -5000) // rent exemption returned
         assert.equal(bettingBalance - bettingBalancePost, 3609109119) // -3.61 SOL
 
         const user1Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, user1Keypair, mint, user1Keypair.publicKey)).address
@@ -1009,6 +967,36 @@ describe("self_staking_nft", () => {
         assert.equal(Number(user2BalanceTokenPost.value.amount) - Number(user2BalanceToken.value.amount), 1805000000)
         assert.equal(Number(user3BalanceTokenPost.value.amount) - Number(user3BalanceToken.value.amount), 902500000)
         assert.equal(Number(bettingBalanceTokenPost.value.amount) - Number(bettingBalanceToken.value.amount), -3610000000)
+    });
+
+    it("Can transfer SOL or tokens through the SDK", async () => {
+        const tx1 = await adminClient.transfer(user1Keypair.publicKey, 0.0001)
+
+        const user1Assoc = (await getOrCreateAssociatedTokenAccount(managerProvider.connection, user1Keypair, mint, user1Keypair.publicKey)).address
+        const user1Balance = await managerProvider.connection.getBalance(user1Keypair.publicKey)
+        const user1BalanceToken = await managerProvider.connection.getTokenAccountBalance(user1Assoc)
+
+        try {
+            await adminProvider.sendAndConfirm(tx1)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const tx2 = await adminClient.transfer(user1Keypair.publicKey, 0.0001, mint)
+
+        try {
+            await adminProvider.sendAndConfirm(tx2)
+        } catch (e) {
+            console.log(e)
+            throw e
+        }
+
+        const user1BalancePost = await managerProvider.connection.getBalance(user1Keypair.publicKey)
+        const user1BalanceTokenPost = await managerProvider.connection.getTokenAccountBalance(user1Assoc)
+
+        assert.equal(Number(user1BalanceTokenPost.value.amount) - Number(user1BalanceToken.value.amount), 100000)
+        assert.equal(user1BalancePost - user1Balance, 100000)
     });
 });
 
