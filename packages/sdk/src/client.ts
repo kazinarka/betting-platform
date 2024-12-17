@@ -1,23 +1,21 @@
-import type { Address, Program } from '@coral-xyz/anchor'
-import { BN } from '@coral-xyz/anchor'
-import { web3 } from '@coral-xyz/anchor'
-import { getOrCreateAssociatedTokenAccount, getMint } from '@solana/spl-token'
-import type { Config, User, Betting, Bet } from './generated'
+import type {Address, Program} from '@coral-xyz/anchor'
+import {BN, web3} from '@coral-xyz/anchor'
+import {createTransferInstruction, getMint, getOrCreateAssociatedTokenAccount} from '@solana/spl-token'
+import type {Bet, Betting, Config, User} from './generated'
 import {
-    PROGRAM_ID,
-    createClaimSolPlatformFeeInstruction,
-    createClaimTokenPlatformFeeInstruction,
-    createUpdateConfigInstruction,
-    createRegistrateUserInstruction,
-    createCreateBettingInstruction,
     createBetSolInstruction,
     createBetTokenInstruction,
-    createUpdateBettingInstruction,
     createClaimSolInstruction,
-    createClaimTokenInstruction
+    createClaimSolPlatformFeeInstruction,
+    createClaimTokenInstruction,
+    createClaimTokenPlatformFeeInstruction,
+    createCreateBettingInstruction,
+    createRegistrateUserInstruction,
+    createUpdateBettingInstruction,
+    createUpdateConfigInstruction,
+    PROGRAM_ID
 } from './generated'
 import IDL from '../idl/bet_and_win.json'
-import {PublicKey} from "@solana/web3.js";
 
 const CONFIG_SEED_PREFIX = 'config'
 const USER_SEED_PREFIX = 'user'
@@ -42,8 +40,37 @@ export class BetAndWinClient {
         return new BetAndWinPDA()
     }
 
+    async transfer(to: web3.PublicKey, amount: number, token?: web3.PublicKey) {
+        let transaction;
+        if (token) {
+            const mint = await getMint(this.program.provider.connection, token)
+
+            const source = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, token, this.wallet.publicKey)).address
+            const destination = (await getOrCreateAssociatedTokenAccount(this.program.provider.connection, this.wallet, token, to)).address
+
+            transaction = new web3.Transaction().add(
+                createTransferInstruction(
+                    source,
+                    destination,
+                    this.wallet.publicKey,
+                    BigInt(amount * 10 ** mint.decimals),
+                )
+            );
+        } else {
+            transaction = new web3.Transaction().add(
+                web3.SystemProgram.transfer({
+                    fromPubkey: this.wallet.publicKey,
+                    toPubkey: to,
+                    lamports: BigInt(amount * 1e9),
+                })
+            );
+        }
+
+        return transaction
+    }
+
     // Fetch functions
-    async fetchBalance(token?: PublicKey) {
+    async fetchBalance(token?: web3.PublicKey) {
         const connection = this.program.provider.connection;
         if (token) {
             const tokenAccount = await connection.getTokenAccountsByOwner(
@@ -77,6 +104,92 @@ export class BetAndWinClient {
 
     async fetchBet(address: Address) {
         return await this.program.account.bet.fetchNullable(address) as unknown as Bet
+    }
+
+    async findConfig() {
+        const [config] = await this.pda.config()
+        return await this.fetchConfig(config)
+    }
+
+    async findUsers() {
+        return await this.program.account.user.all()
+    }
+
+    async findBettings() {
+        return await this.program.account.betting.all()
+    }
+
+    async findBets() {
+        return await this.program.account.bet.all()
+    }
+
+    async findBettingsByManager(manager: web3.PublicKey) {
+        const accounts = await this.findBettings()
+        return accounts.filter(a => a.account.manager.toBase58() === manager.toBase58())
+    }
+
+    async findBettingsByReferee(referee: web3.PublicKey) {
+        const accounts = await this.findBettings()
+        return accounts.filter(a => a.account.referee.toBase58() === referee.toBase58())
+    }
+
+    async findBettingByName(name: string) {
+        const accounts = await this.findBettings()
+        return accounts.filter(a => a.account.name.toBase58() === name.toBase58())
+    }
+
+    async findBetsByUser(user: web3.PublicKey) {
+        const accounts = await this.findBets()
+        return accounts.filter(a => a.account.user.toBase58() === user.toBase58())
+    }
+
+    async findBetsByBetting(betting: web3.PublicKey) {
+        const accounts = await this.findBets()
+        return accounts.filter(a => a.account.betting.toBase58() === betting.toBase58())
+    }
+
+    // Fetches user bets sorted by timestamp (from most recent)
+    async fetchBetsByWalletSortedRecent(wallet: web3.PublicKey) {
+        const [user] = await this.pda.user(wallet)
+        const bets = await this.findBetsByUser(user)
+        return bets.sort((bf, bs) => bs.account.timestamp - bf.account.timestamp)
+    }
+
+    async findUsersByReferral(referral: web3.PublicKey) {
+        const accounts = await this.findUsers()
+        return accounts.filter(a => a.account.referral.toBase58() === referral.toBase58())
+    }
+
+    // Fetches betting by manager and type (sport, crypto, politics)
+    async fetchBettingsByType(manager: web3.PublicKey, type: string) {
+        const bettings = await this.findBettingsByManager(manager)
+        return bettings.filter(a => a.account.description.includes(type))
+    }
+
+    // Calculates potential reward by bet amount and side (1 - left, 2 - right)
+    async calculatePotentialReward(betting: web3.PublicKey, amount: number, side: number) {
+        const bettingData = await this.fetchBetting(betting)
+
+        let amountPrecised
+        if (bettingData.token != null) {
+            const mint = await getMint(this.program.provider.connection, bettingData.token)
+            amountPrecised = new BN((amount * 10 ** mint.decimals).toString())
+        } else {
+            amountPrecised = new BN((amount * 1e9).toString())
+        }
+
+        let betTotalAmount
+        let rewardTotalAmount
+        if (side == 1) {
+            betTotalAmount = bettingData.leftTokenAmount
+            rewardTotalAmount = bettingData.rightTokenAmount
+        } else {
+            betTotalAmount = bettingData.rightTokenAmount
+            rewardTotalAmount = bettingData.leftTokenAmount
+        }
+
+        const betSharePercent = amountPrecised / (betTotalAmount + amountPrecised)
+        return rewardTotalAmount * betSharePercent
     }
 
     // Functions that construct instructions using pre-generated sdk
