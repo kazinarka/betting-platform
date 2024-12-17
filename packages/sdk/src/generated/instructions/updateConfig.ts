@@ -69,7 +69,7 @@ export const updateConfigInstructionDiscriminator = [
 export function createUpdateConfigInstruction(
   accounts: UpdateConfigInstructionAccounts,
   args: UpdateConfigInstructionArgs,
-  programId = new web3.PublicKey('B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj')
+  programId = new web3.PublicKey('6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW')
 ) {
   const [data] = updateConfigStruct.serialize({
     instructionDiscriminator: updateConfigInstructionDiscriminator,

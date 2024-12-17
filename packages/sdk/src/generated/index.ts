@@ -10,7 +10,7 @@ export * from './types'
  * @category constants
  * @category generated
  */
-export const PROGRAM_ADDRESS = 'B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj'
+export const PROGRAM_ADDRESS = '6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW'
 
 /**
  * Program public key

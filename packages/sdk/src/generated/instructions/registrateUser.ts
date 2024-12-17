@@ -66,7 +66,7 @@ export const registrateUserInstructionDiscriminator = [
 export function createRegistrateUserInstruction(
   accounts: RegistrateUserInstructionAccounts,
   args: RegistrateUserInstructionArgs,
-  programId = new web3.PublicKey('B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj')
+  programId = new web3.PublicKey('6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW')
 ) {
   const [data] = registrateUserStruct.serialize({
     instructionDiscriminator: registrateUserInstructionDiscriminator,

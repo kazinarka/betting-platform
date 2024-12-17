@@ -82,7 +82,7 @@ export class User implements UserArgs {
    */
   static gpaBuilder(
     programId: web3.PublicKey = new web3.PublicKey(
-      'B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj'
+      '6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW'
     )
   ) {
     return beetSolana.GpaBuilder.fromStruct(programId, userBeet)

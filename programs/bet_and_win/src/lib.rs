@@ -5,7 +5,7 @@ mod errors;
 
 use crate::instructions::*;
 
-declare_id!("B21MpETrbVugDfhJRVzwkSm9nmiTiuqr2Mwa1XeGyZQj");
+declare_id!("6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW");
 
 #[program]
 pub mod bet_and_win {
