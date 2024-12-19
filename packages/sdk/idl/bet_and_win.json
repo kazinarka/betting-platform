@@ -701,6 +701,13 @@
               "Bet time"
             ],
             "type": "i64"
+          },
+          {
+            "name": "claimed",
+            "docs": [
+              "Is bet claimed"
+            ],
+            "type": "bool"
           }
         ]
       }
@@ -846,6 +853,11 @@
       "code": 6009,
       "name": "WrongChoice",
       "msg": "Wrong choice of bet side"
+    },
+    {
+      "code": 6010,
+      "name": "AlreadyClaimed",
+      "msg": "Bet rewards already claimed"
     }
   ],
   "metadata": {

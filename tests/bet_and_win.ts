@@ -414,7 +414,7 @@ describe("self_staking_nft", () => {
         assert.equal(managerBalancePost - managerBalance, 47500000)
         assert.equal(referralBalancePost - referralBalance, 500000)
         assert.equal(bettingBalancePost - bettingBalance, 902500000)
-        assert.equal(user2Balance - user2BalancePost, 1001515320)
+        assert.equal(user2Balance - user2BalancePost, 1001522280)
     });
 
     it("User can make a bet in token", async () => {

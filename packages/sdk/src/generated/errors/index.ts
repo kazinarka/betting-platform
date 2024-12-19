@@ -227,6 +227,26 @@ createErrorFromCodeLookup.set(0x1779, () => new WrongChoiceError())
 createErrorFromNameLookup.set('WrongChoice', () => new WrongChoiceError())
 
 /**
+ * AlreadyClaimed: 'Bet rewards already claimed'
+ *
+ * @category Errors
+ * @category generated
+ */
+export class AlreadyClaimedError extends Error {
+  readonly code: number = 0x177a
+  readonly name: string = 'AlreadyClaimed'
+  constructor() {
+    super('Bet rewards already claimed')
+    if (typeof Error.captureStackTrace === 'function') {
+      Error.captureStackTrace(this, AlreadyClaimedError)
+    }
+  }
+}
+
+createErrorFromCodeLookup.set(0x177a, () => new AlreadyClaimedError())
+createErrorFromNameLookup.set('AlreadyClaimed', () => new AlreadyClaimedError())
+
+/**
  * Attempts to resolve a custom program error from the provided error code.
  * @category Errors
  * @category generated

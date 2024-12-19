@@ -20,6 +20,7 @@ export type BetArgs = {
   amount: beet.bignum
   choice: number
   timestamp: beet.bignum
+  claimed: boolean
 }
 
 export const betDiscriminator = [147, 23, 35, 59, 15, 75, 155, 32]
@@ -36,7 +37,8 @@ export class Bet implements BetArgs {
     readonly betting: web3.PublicKey,
     readonly amount: beet.bignum,
     readonly choice: number,
-    readonly timestamp: beet.bignum
+    readonly timestamp: beet.bignum,
+    readonly claimed: boolean
   ) {}
 
   /**
@@ -48,7 +50,8 @@ export class Bet implements BetArgs {
       args.betting,
       args.amount,
       args.choice,
-      args.timestamp
+      args.timestamp,
+      args.claimed
     )
   }
 
@@ -180,6 +183,7 @@ export class Bet implements BetArgs {
         }
         return x
       })(),
+      claimed: this.claimed,
     }
   }
 }
@@ -201,6 +205,7 @@ export const betBeet = new beet.BeetStruct<
     ['amount', beet.u64],
     ['choice', beet.u8],
     ['timestamp', beet.i64],
+    ['claimed', beet.bool],
   ],
   Bet.fromArgs,
   'Bet'

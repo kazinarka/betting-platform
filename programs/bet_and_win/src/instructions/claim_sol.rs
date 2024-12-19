@@ -9,6 +9,10 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
     let betting_key = betting.key();
     let vault_authority_seeds = [betting_key.as_ref(), &[ctx.bumps["betting_vault"]]];
 
+    if bet.claimed == true {
+        return Err(ErrorCode::AlreadyClaimed.into());
+    };
+
     let choice = match bet.choice {
         1 => state::Result::Left,
         _ => state::Result::Right
@@ -54,6 +58,8 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
             amount,
         ).map_err(|_| ErrorCode::InsufficientFunds)?;
     }
+
+    bet.claimed = true;
 
     Ok(())
 }

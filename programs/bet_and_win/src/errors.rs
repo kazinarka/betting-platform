@@ -22,4 +22,6 @@ pub enum ErrorCode {
     ChangingChoiceProhibited,
     #[msg("Wrong choice of bet side")]
     WrongChoice,
+    #[msg("Bet rewards already claimed")]
+    AlreadyClaimed,
 }
