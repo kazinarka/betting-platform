@@ -97,7 +97,7 @@ export const betTokenInstructionDiscriminator = [
 export function createBetTokenInstruction(
   accounts: BetTokenInstructionAccounts,
   args: BetTokenInstructionArgs,
-  programId = new web3.PublicKey('6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW')
+  programId = new web3.PublicKey('7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ')
 ) {
   const [data] = betTokenStruct.serialize({
     instructionDiscriminator: betTokenInstructionDiscriminator,

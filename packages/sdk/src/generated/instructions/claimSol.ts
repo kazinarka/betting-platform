@@ -71,7 +71,7 @@ export const claimSolInstructionDiscriminator = [
 export function createClaimSolInstruction(
   accounts: ClaimSolInstructionAccounts,
   args: ClaimSolInstructionArgs,
-  programId = new web3.PublicKey('6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW')
+  programId = new web3.PublicKey('7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ')
 ) {
   const [data] = claimSolStruct.serialize({
     instructionDiscriminator: claimSolInstructionDiscriminator,

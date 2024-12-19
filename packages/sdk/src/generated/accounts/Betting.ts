@@ -123,7 +123,7 @@ export class Betting implements BettingArgs {
    */
   static gpaBuilder(
     programId: web3.PublicKey = new web3.PublicKey(
-      '6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW'
+      '7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ'
     )
   ) {
     return beetSolana.GpaBuilder.fromStruct(programId, bettingBeet)

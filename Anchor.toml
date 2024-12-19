@@ -5,19 +5,19 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-bet_and_win = "6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW"
+bet_and_win = "7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ"
 
 [programs.devnet]
-bet_and_win = "6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW"
+bet_and_win = "7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ"
 
 [programs.testnet]
-bet_and_win = "6ojNpfvi6fHEJtaZ12J8UvtxKuZWVRxVDQxaZ1FNFmQW"
+bet_and_win = "7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "Localnet"
+cluster = "testnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
