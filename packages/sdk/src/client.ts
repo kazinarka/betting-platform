@@ -125,26 +125,31 @@ export class BetAndWinClient {
 
     async findBettingsByManager(manager: web3.PublicKey) {
         const accounts = await this.findBettings()
+        // @ts-ignore
         return accounts.filter(a => a.account.manager.toBase58() === manager.toBase58())
     }
 
     async findBettingsByReferee(referee: web3.PublicKey) {
         const accounts = await this.findBettings()
+        // @ts-ignore
         return accounts.filter(a => a.account.referee.toBase58() === referee.toBase58())
     }
 
     async findBettingByName(name: string) {
         const accounts = await this.findBettings()
+        // @ts-ignore
         return accounts.filter(a => a.account.name.toBase58() === name.toBase58())
     }
 
     async findBetsByUser(user: web3.PublicKey) {
         const accounts = await this.findBets()
+        // @ts-ignore
         return accounts.filter(a => a.account.user.toBase58() === user.toBase58())
     }
 
     async findBetsByBetting(betting: web3.PublicKey) {
         const accounts = await this.findBets()
+        // @ts-ignore
         return accounts.filter(a => a.account.betting.toBase58() === betting.toBase58())
     }
 
@@ -158,26 +163,31 @@ export class BetAndWinClient {
 
         if (manager) {
             bets = bets.filter(async b => {
+                // @ts-ignore
                 const betting = await this.fetchBetting(b.account.betting)
                 return betting.manager.toBase58() === manager.toBase58()
             })
         }
 
         if (unclaimed) {
+            // @ts-ignore
             bets = bets.filter(b => b.account.claimed != unclaimed)
         }
 
+        // @ts-ignore
         return bets.sort((bf, bs) => bs.account.timestamp - bf.account.timestamp)
     }
 
     async findUsersByReferral(referral: web3.PublicKey) {
         const accounts = await this.findUsers()
+        // @ts-ignore
         return accounts.filter(a => a.account.referral.toBase58() === referral.toBase58())
     }
 
     // Fetches betting by manager and type (sport, crypto, politics)
     async fetchBettingsByType(manager: web3.PublicKey, type: string) {
         const bettings = await this.findBettingsByManager(manager)
+        // @ts-ignore
         return bettings.filter(a => a.account.description.includes(type))
     }
 
