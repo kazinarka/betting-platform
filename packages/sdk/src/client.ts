@@ -150,8 +150,9 @@ export class BetAndWinClient {
 
     // Fetches user bets sorted by timestamp (from most recent)
     // Optionally filter by bets for bettings of a special manager
-    // Optionally filters by claimability (if the bet rewards alredy claimed or not)
-    async fetchBetsByWalletSortedRecent(wallet: web3.PublicKey, manager?: web3.PublicKey, unclaimed?: boolean) {
+    // Optionally filters by claimability (if the bet rewards still unclaimed or not)
+    // Optionally filters by status (fetch all bets)
+    async fetchBetsByWalletSortedRecent(wallet: web3.PublicKey, manager?: web3.PublicKey, unclaimed?: boolean, withoutLost?: boolean) {
         const [user] = await this.pda.user(wallet)
         let bets = await this.findBetsByUser(user)
 
