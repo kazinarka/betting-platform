@@ -38,6 +38,36 @@ admin.command('show-config')
     .description('Show platform config')
     .action(actions.showConfigData)
 
+const manager = cli.command('manager')
+
+manager.command('create-betting')
+    .description('Create new betting')
+    .requiredOption('-n, --name <NAME>', 'Betting name. Should be unique')
+    .requiredOption('-d, --description <DESCRIPTION>', 'Betting description. Should contain the betting type')
+    .requiredOption('-L, --left-option <LEFT_OPTION>', 'Left vote option')
+    .requiredOption('-R, --right-option <RIGHT_OPTION>', 'Right vote option')
+    .requiredOption('-f, --fee <FEE>', 'Manager fee')
+    .requiredOption('-rw, --referee-wallet <REFEREE_WALLET_PATH>', 'Referee keypair file path to sigh the transaction')
+    .requiredOption('-s, --start-in <START_IN>', 'Amount in hours to start betting from current time')
+    .requiredOption('-e, --end-in <END_IN>', 'Amount in hours to end betting from start time')
+    .option('-t, --token <TOKEN>', 'Betting currency. If no - default SOL')
+    .action(actions.createBetting)
+
+manager.command('show-betting')
+    .description('Show betting data')
+    .requiredOption('-m, --manager <MANAGER>', 'Manager address')
+    .requiredOption('-n, --name <NAME>', 'Betting name. Should be unique')
+    .action(actions.showBettingData)
+
+manager.command('show-bettings')
+    .description('Show bettings data filtered')
+    .option('-m, --manager <MANAGER>', 'Manager address')
+    .option('-r, --referee <REFEREE>', 'Referee address')
+    .option('-n, --name <NAME>', 'Betting name. Should be unique')
+    .option('-t, --type <TYPE>', 'Betting type. Sport, Crypto, Events')
+    .action(actions.showBettingsData)
+
+
 cli.parseAsync(process.argv).then(
     () => {},
     (e: unknown) => {
