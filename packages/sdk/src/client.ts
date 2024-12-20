@@ -160,7 +160,7 @@ export class BetAndWinClient {
     // Optionally filter by bets for bettings of a special manager
     // Optionally filters by claimability (if the bet rewards still unclaimed or not)
     // Optionally filters by status (fetch all bets)
-    async fetchBetsByWalletSortedRecent(wallet: web3.PublicKey, manager?: web3.PublicKey, unclaimed?: boolean, withoutLost?: boolean) {
+    async fetchBetsByWalletSortedRecent(wallet: web3.PublicKey, manager?: web3.PublicKey, unclaimed?: boolean) {
         const [user] = await this.pda.user(wallet)
         let bets = await this.findBetsByUser(user)
 
@@ -192,25 +192,28 @@ export class BetAndWinClient {
         const bettingData = await this.fetchBetting(betting)
 
         let amountPrecised
+        let precision
         if (bettingData.token != null) {
             const mint = await getMint(this.program.provider.connection, bettingData.token)
-            amountPrecised = new BN((amount * 10 ** mint.decimals).toString())
+            precision = 10 ** mint.decimals
+            amountPrecised = new BN((amount * precision).toString())
         } else {
-            amountPrecised = new BN((amount * 1e9).toString())
+            precision = 1e9
+            amountPrecised = new BN((amount * precision).toString())
         }
 
         let betTotalAmount
         let rewardTotalAmount
         if (side == 1) {
-            betTotalAmount = bettingData.leftTokenAmount
-            rewardTotalAmount = bettingData.rightTokenAmount
+            betTotalAmount = new BN(bettingData.leftTokenAmount)
+            rewardTotalAmount = new BN(bettingData.rightTokenAmount)
         } else {
-            betTotalAmount = bettingData.rightTokenAmount
-            rewardTotalAmount = bettingData.leftTokenAmount
+            betTotalAmount = new BN(bettingData.rightTokenAmount)
+            rewardTotalAmount = new BN(bettingData.leftTokenAmount)
         }
 
-        const betSharePercent = amountPrecised / (betTotalAmount + amountPrecised)
-        return rewardTotalAmount * betSharePercent
+        const betSharePercent = amountPrecised / (betTotalAmount.add(amountPrecised))
+        return rewardTotalAmount * betSharePercent / precision
     }
 
     // Functions that construct instructions using pre-generated sdk
