@@ -48,3 +48,4 @@ export function initClient(provider: AnchorProvider, keypair: web3.Keypair): Cli
 }
 
 export * from './client'
+export * from './generated'

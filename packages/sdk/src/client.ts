@@ -123,22 +123,25 @@ export class BetAndWinClient {
         return await this.program.account.bet.all()
     }
 
-    async findBettingsByManager(manager: web3.PublicKey) {
-        const accounts = await this.findBettings()
-        // @ts-ignore
-        return accounts.filter(a => a.account.manager.toBase58() === manager.toBase58())
-    }
-
-    async findBettingsByReferee(referee: web3.PublicKey) {
-        const accounts = await this.findBettings()
-        // @ts-ignore
-        return accounts.filter(a => a.account.referee.toBase58() === referee.toBase58())
-    }
-
-    async findBettingByName(name: string) {
-        const accounts = await this.findBettings()
-        // @ts-ignore
-        return accounts.filter(a => a.account.name.toBase58() === name.toBase58())
+    async findBettingsFiltered(manager?: web3.PublicKey, referee?: web3.PublicKey, name?: string, type?: string) {
+        let accounts = await this.findBettings()
+        if (manager) {
+            // @ts-ignore
+            accounts = accounts.filter(a => a.account.manager.toBase58() === manager.toBase58())
+        }
+        if (referee) {
+            // @ts-ignore
+            accounts = accounts.filter(a => a.account.referee.toBase58() === referee.toBase58())
+        }
+        if (name) {
+            // @ts-ignore
+            accounts = accounts.filter(a => a.account.name == name)
+        }
+        if (type) {
+            // @ts-ignore
+            accounts = accounts.filter(a => a.account.description.includes(type))
+        }
+        return accounts
     }
 
     async findBetsByUser(user: web3.PublicKey) {
@@ -182,13 +185,6 @@ export class BetAndWinClient {
         const accounts = await this.findUsers()
         // @ts-ignore
         return accounts.filter(a => a.account.referral.toBase58() === referral.toBase58())
-    }
-
-    // Fetches betting by manager and type (sport, crypto, politics)
-    async fetchBettingsByType(manager: web3.PublicKey, type: string) {
-        const bettings = await this.findBettingsByManager(manager)
-        // @ts-ignore
-        return bettings.filter(a => a.account.description.includes(type))
     }
 
     // Calculates potential reward by bet amount and side (1 - left, 2 - right)
