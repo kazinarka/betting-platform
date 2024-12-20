@@ -67,6 +67,14 @@ manager.command('show-bettings')
     .option('-t, --type <TYPE>', 'Betting type. Sport, Crypto, Events')
     .action(actions.showBettingsData)
 
+const referee = cli.command('referee')
+
+referee.command('update-betting')
+    .description('Update betting result')
+    .requiredOption('-n, --name <NAME>', 'Betting name. Should be unique')
+    .requiredOption('-m, --manager <MANAGER>', 'Manager address')
+    .requiredOption('-C, --choice <CHOICE>', 'Betting result. left, right, draw')
+    .action(actions.updateBetting)
 
 cli.parseAsync(process.argv).then(
     () => {},

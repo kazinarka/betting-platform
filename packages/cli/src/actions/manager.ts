@@ -6,6 +6,43 @@ import {Buffer} from "buffer";
 import fs from "fs";
 import { getTokenSymbol, Betting } from '@bet-and-win/sdk'
 
+interface UpdateBettingOpts {
+    name: string,
+    manager: string,
+    choice: string
+}
+
+export async function updateBetting(opts: UpdateBettingOpts) {
+    const { provider, client } = useContext()
+
+    let choice = 0
+    if (opts.choice.toLowerCase() === 'left') {
+        choice = 1
+    } else if (opts.choice.toLowerCase() === 'right') {
+        choice = 2
+    } else if (opts.choice.toLowerCase() === 'draw') {
+        choice = 3
+    }
+
+    const [betting] = await client.pda.betting(new web3.PublicKey(opts.manager), opts.name)
+
+    const { tx } = await client.updateBetting({
+        betting,
+        choice
+    })
+
+    try {
+        const signature = await provider.sendAndConfirm(tx)
+        log.info(`Signature: ${signature}`)
+        log.info('OK')
+    } catch (e) {
+        log.info('Error')
+        console.log(e)
+    }
+
+    await showBettingData({manager: opts.manager, name: opts.name})
+}
+
 interface CreateBettingOpts {
     name: string,
     description: string,
