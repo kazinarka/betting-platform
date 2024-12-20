@@ -1,4 +1,4 @@
-import { BN, web3 } from '@coral-xyz/anchor'
+import { web3 } from '@coral-xyz/anchor'
 import log from 'loglevel'
 import { useContext } from '../context'
 
@@ -31,8 +31,7 @@ export async function updateConfig(opts: UpdateConfigOpts) {
 
 export async function showConfigData() {
     const { client } = useContext()
-    const [config] = await client.pda.config()
-    const configData = await client.fetchConfig(config)
+    const configData = await client.findConfig()
     log.info('--------------------------------------------------------------------------')
     log.info(`admin: ${configData.admin.toString()}`)
     log.info(`referral fee: ${configData.referralFee / 10}%`)
