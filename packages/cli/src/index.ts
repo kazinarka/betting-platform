@@ -34,6 +34,10 @@ admin.command('update-config')
     .option('-p, --platform-fee <PLATFORM_FEE>', 'Tx fee payer')
     .action(actions.updateConfig)
 
+admin.command('show-config')
+    .description('Show platform config')
+    .action(actions.showConfigData)
+
 cli.parseAsync(process.argv).then(
     () => {},
     (e: unknown) => {

@@ -7,6 +7,8 @@ export const clusterUrl = (c: Cluster) => {
             return 'https://solana-api.projectserum.com/'
         case 'testnet':
             return 'https://testnet.rpcpool.com'
+        case 'devnet' :
+            return 'https://api.devnet.solana.com'
     }
     return clusterApiUrl(c as any)
 }
