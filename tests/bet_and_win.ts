@@ -3,7 +3,7 @@ import {createKeypairNew, initClient, createProvider, getTokenSymbol} from '@bet
 import {assert} from "chai";
 import {createMint, getOrCreateAssociatedTokenAccount, mintTo, TOKEN_PROGRAM_ID} from "@solana/spl-token";
 
-describe("self_staking_nft", () => {
+describe("bet_and_win", () => {
     const adminKeypair = createKeypairNew()
     const managerKeypair = createKeypairNew()
     const refereeKeypair = createKeypairNew()

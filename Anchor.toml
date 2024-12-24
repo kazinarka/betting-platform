@@ -17,7 +17,7 @@ bet_and_win = "7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ"
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "testnet"
+cluster = "Localnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
