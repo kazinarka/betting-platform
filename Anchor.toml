@@ -13,6 +13,9 @@ bet_and_win = "7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ"
 [programs.testnet]
 bet_and_win = "7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ"
 
+[programs.mainnet]
+bet_and_win = "7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ"
+
 [registry]
 url = "https://api.apr.dev"
 
