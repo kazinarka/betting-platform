@@ -33,12 +33,17 @@ pub fn handle(ctx: Context<ClaimSol>, _name: String) -> Result<()> {
 
                 let rent = Rent::get()?;
                 let min_balance = rent.minimum_balance(ctx.accounts.betting_vault.to_account_info().data_len());
-                let reward_total_amount = reward_total_amount_with_rent - min_balance;
 
-                let bet_share_percent = bet.amount.clone() as f64 / bet_total_amount as f64;
-                let reward_amount = (reward_total_amount as f64 * bet_share_percent).floor() as u64;
+                if reward_total_amount_with_rent > min_balance {
+                    let reward_total_amount = reward_total_amount_with_rent - min_balance;
 
-                bet.amount.clone() + reward_amount
+                    let bet_share_percent = bet.amount.clone() as f64 / bet_total_amount as f64;
+                    let reward_amount = (reward_total_amount as f64 * bet_share_percent).floor() as u64;
+
+                    bet.amount.clone() + reward_amount
+                } else {
+                    bet.amount.clone()
+                }
             } else {
                 0
             }
