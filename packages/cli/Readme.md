@@ -1,6 +1,6 @@
-# nft-vesting CLI v.0.0.1
+# bet-and-win CLI v.0.0.1
 
-CLI for nft-vesting program.
+CLI for bet-and-win program.
 
 # Commands
 
