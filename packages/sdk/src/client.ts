@@ -123,7 +123,7 @@ export class BetAndWinClient {
         return await this.program.account.bet.all()
     }
 
-    async findBettingsFiltered(manager?: web3.PublicKey, referee?: web3.PublicKey, name?: string, type?: string) {
+    async findBettingsFiltered(manager?: web3.PublicKey, referee?: web3.PublicKey, name?: string, type?: string, opened?: boolean) {
         let accounts = await this.findBettings()
         if (manager) {
             // @ts-ignore
@@ -135,11 +135,22 @@ export class BetAndWinClient {
         }
         if (name) {
             // @ts-ignore
-            accounts = accounts.filter(a => a.account.name == name)
+            accounts = accounts.filter(a => a.account.name.includes(name))
         }
         if (type) {
             // @ts-ignore
             accounts = accounts.filter(a => a.account.description.includes(type))
+        }
+        if (opened) {
+            if (opened) {
+                console.log('het')
+                // @ts-ignore
+                accounts = accounts.filter(a => JSON.stringify(a.account.result).includes('undefined'))
+                console.log(accounts)
+            } else {
+                // @ts-ignore
+                accounts = accounts.filter(a => !JSON.stringify(a.account.result).includes('undefined'))
+            }
         }
         return accounts
     }

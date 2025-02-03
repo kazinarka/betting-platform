@@ -65,6 +65,7 @@ manager.command('show-bettings')
     .option('-r, --referee <REFEREE>', 'Referee address')
     .option('-n, --name <NAME>', 'Betting name. Should be unique')
     .option('-t, --type <TYPE>', 'Betting type. Sport, Crypto, Events')
+    .option('-o, --opened <OPENED>', 'yes - to show only opened bettings; no - for closed; nothing for all')
     .action(actions.showBettingsData)
 
 const referee = cli.command('referee')

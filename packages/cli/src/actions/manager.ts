@@ -104,15 +104,18 @@ interface ShowBettingsOpts {
     referee?: string,
     name?: string,
     type?: string
+    opened?: string
 }
 
 export async function showBettingsData(opts: ShowBettingsOpts) {
     const { client } = useContext()
+    console.log(opts.opened != undefined ? opts.opened.toLowerCase() == 'yes' : undefined)
     const bettingData = await client.findBettingsFiltered(
         opts.manager ? new web3.PublicKey(opts.manager) : undefined,
         opts.referee ? new web3.PublicKey(opts.referee) : undefined,
         opts.name,
-        opts.type
+        opts.type,
+        opts.opened != undefined ? opts.opened.toLowerCase() == 'yes' : undefined
     )
     for (const d of bettingData) {
         log.info('--------------------------------------------------------------------------')
