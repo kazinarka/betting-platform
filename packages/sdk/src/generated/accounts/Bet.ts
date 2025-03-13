@@ -95,7 +95,7 @@ export class Bet implements BetArgs {
    */
   static gpaBuilder(
     programId: web3.PublicKey = new web3.PublicKey(
-      '7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ'
+      'betpVxxH1mZ1cvpZAqxfXdjoMnxUM6NrLMihB1Wzb72'
     )
   ) {
     return beetSolana.GpaBuilder.fromStruct(programId, betBeet)

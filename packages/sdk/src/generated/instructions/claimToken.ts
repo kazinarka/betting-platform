@@ -79,7 +79,7 @@ export const claimTokenInstructionDiscriminator = [
 export function createClaimTokenInstruction(
   accounts: ClaimTokenInstructionAccounts,
   args: ClaimTokenInstructionArgs,
-  programId = new web3.PublicKey('7etNBa4NoezntPPo9oqUgSKghRBipjXLsSXX5dAohBfQ')
+  programId = new web3.PublicKey('betpVxxH1mZ1cvpZAqxfXdjoMnxUM6NrLMihB1Wzb72')
 ) {
   const [data] = claimTokenStruct.serialize({
     instructionDiscriminator: claimTokenInstructionDiscriminator,
