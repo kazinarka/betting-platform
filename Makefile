@@ -26,7 +26,7 @@ help: ## Show this help
 
 .PHONY: betting
 betting: ## Create new betting
-	cd packages/cli && pnpm cli \
+	cd packages/cli && pnpm i && pnpm cli \
   		-c "$(cluster)" -k "$(keypair)" \
   		manager create-betting \
   		-n "$(name)" -d "$(description)" \
